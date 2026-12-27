@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4c1d95" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Açaí da Daniela — Itaqui, PR</title>
   <style>
     :root {
@@ -37,7 +38,6 @@
     button, input, select, textarea { font: inherit; }
     img { max-width: 100%; display: block; }
 
-    /* Header */
     .topbar {
       position: sticky; top: 0; z-index: 40;
       background: rgba(255, 255, 255, 0.92);
@@ -67,13 +67,11 @@
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-lg { width: 76px; height: 76px; font-size: 28px; border: 3px solid var(--lilac-200); }
 
-    /* Container & Views */
     .container { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 18px 16px 40px; }
     .view { display: none; animation: fadeUp .22s ease; }
     .view.active { display: block; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Banner & Alerts */
     .guest-bar {
       background: var(--white); border: 1px solid var(--line); border-radius: 16px;
       padding: 12px 14px; margin-bottom: 16px;
@@ -83,13 +81,12 @@
     .guest-bar p { margin: 0; font-size: 13px; color: var(--muted); }
     .guest-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    .alert { padding: 11px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.4; }
+    .alert { padding: 11px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.45; }
     .alert-err { background: var(--err-bg); color: var(--err); border: 1px solid #fecaca; }
     .alert-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
     .alert-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
     .alert-info { background: var(--lilac-100); color: var(--p-900); border: 1px solid var(--lilac-200); }
 
-    /* Cards & Hero */
     .card {
       background: var(--white); border: 1px solid var(--line);
       border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
@@ -119,7 +116,6 @@
     .choice-cta { margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 14px; color: var(--pink-600); }
     .choice-card.whats .choice-cta { color: #15803d; }
 
-    /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       border-radius: 12px; padding: 11px 16px; font-weight: 700; font-size: 14px;
@@ -133,22 +129,67 @@
     .btn-outline { background: var(--white); color: var(--p-900); border-color: var(--line); }
     .btn-danger { background: var(--err-bg); color: var(--err); border-color: #fecaca; }
     .btn-whats { background: #16a34a; color: #fff; }
+    .btn-link { background: none; border: none; color: var(--p-700); font-weight: 700; font-size: 13px; cursor: pointer; padding: 6px 8px; text-decoration: underline; }
     .btn-sm { padding: 7px 12px; min-height: 36px; font-size: 13px; border-radius: 10px; }
     .btn-block { width: 100%; }
 
-    /* Forms */
     .field { margin-bottom: 13px; }
     .field label { display: block; font-size: 13px; font-weight: 600; color: var(--p-950); margin-bottom: 5px; }
     .field input, .field select, .field textarea {
       width: 100%; padding: 11px 13px; border-radius: 12px;
       border: 1px solid var(--lilac-200); background: #fff; color: var(--ink);
-      font-size: 15px; outline: none; transition: border-color .15s, box-shadow .15s;
+      font-size: 16px; outline: none; transition: border-color .15s, box-shadow .15s;
     }
     .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--p-500); box-shadow: 0 0 0 3px rgba(139, 92, 246, .18); }
     .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
 
-    /* Sub-nav & Back */
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { padding-right: 46px; }
+    .pw-toggle {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 34px; height: 34px; border-radius: 9px; border: none;
+      background: transparent; color: var(--muted); cursor: pointer;
+      display: grid; place-items: center; padding: 0;
+    }
+    .pw-toggle:hover { background: var(--lilac-100); color: var(--p-900); }
+    .pw-toggle svg { width: 19px; height: 19px; }
+
+    .pw-meter { height: 6px; background: var(--lilac-100); border-radius: 999px; overflow: hidden; margin: 8px 0 6px; }
+    .pw-meter-bar { height: 100%; width: 0%; border-radius: 999px; transition: width .2s ease, background .2s ease; }
+    .pw-checks { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+    .pw-checks li { display: flex; align-items: center; gap: 6px; }
+    .pw-checks li.ok { color: var(--ok); font-weight: 600; }
+
+    .auth-hero-icon {
+      width: 62px; height: 62px; margin: 0 auto 12px; border-radius: 20px;
+      background: linear-gradient(135deg, var(--lilac-100), var(--pink-100));
+      border: 1px solid var(--lilac-200);
+      display: grid; place-items: center; color: var(--p-900);
+    }
+    .auth-hero-icon svg { width: 30px; height: 30px; }
+    .auth-hero-icon.ok { background: var(--ok-bg); border-color: #bbf7d0; color: var(--ok); }
+    .auth-hero-icon.err { background: var(--err-bg); border-color: #fecaca; color: var(--err); }
+    .email-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; background: var(--lilac-100);
+      color: var(--p-950); font-weight: 700; font-size: 13px;
+      border: 1px solid var(--lilac-200); word-break: break-all; margin: 6px 0 12px;
+    }
+    .spinner {
+      width: 34px; height: 34px; border-radius: 50%; margin: 10px auto 14px;
+      border: 3px solid var(--lilac-200); border-top-color: var(--pink-500);
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .tips-box {
+      background: var(--lilac-50); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px 14px; font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 14px; text-align: left;
+    }
+    .tips-box strong { color: var(--p-950); }
+    .tips-box ul { margin: 6px 0 0; padding-left: 18px; }
+
     .view-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     .view-head h1 { margin: 0; font-size: 22px; color: var(--p-950); }
     .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
@@ -160,7 +201,6 @@
     }
     .tab.active { background: var(--p-900); color: #fff; border-color: var(--p-900); }
 
-    /* Builder */
     .builder-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
     @media (min-width: 780px) { .builder-layout { grid-template-columns: 310px 1fr; align-items: start; } .preview-sticky { position: sticky; top: 82px; } }
     .bowl-stage { background: radial-gradient(circle at 50% 35%, #fff, var(--lilac-100)); border-radius: 18px; padding: 14px; text-align: center; border: 1px solid var(--line); }
@@ -185,7 +225,6 @@
     .summary-line:last-child { border-bottom: none; }
     .summary-total { font-size: 18px; font-weight: 800; color: var(--p-950); padding-top: 10px; display: flex; justify-content: space-between; }
 
-    /* Lists & Badges */
     .list-item { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; background: #fff; }
     .list-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
     .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
@@ -205,16 +244,15 @@
     .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--lilac-100); }
     .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--p-700); }
 
-    /* Toast */
     .toast-wrap { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 90; width: min(92vw, 420px); pointer-events: none; display: flex; flex-direction: column; gap: 8px; }
     .toast { background: var(--p-950); color: #fff; padding: 12px 16px; border-radius: 14px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,0,0,.22); text-align: center; animation: fadeUp .2s ease; }
 
-    /* Footer */
     footer { padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); text-align: center; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); background: rgba(255,255,255,.7); }
     .footer-links { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
     .footer-links button { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; text-decoration: underline; padding: 4px; }
     .hidden { display: none !important; }
     .empty { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 14px; }
+    .center { text-align: center; }
   </style>
 </head>
 <body>
@@ -301,7 +339,6 @@
         </aside>
 
         <div>
-          <!-- Step 1 -->
           <div id="builderStep1" class="card">
             <h2 style="margin:0 0 12px;font-size:18px;color:var(--p-950);">Escolha o tamanho</h2>
             <div id="sizesList" class="option-grid"></div>
@@ -310,7 +347,6 @@
             </div>
           </div>
 
-          <!-- Step 2 -->
           <div id="builderStep2" class="card hidden">
             <div class="list-row" style="margin-bottom:10px;">
               <h2 style="margin:0;font-size:18px;color:var(--p-950);">Escolha os ingredientes</h2>
@@ -323,7 +359,6 @@
             </div>
           </div>
 
-          <!-- Step 3 -->
           <div id="builderStep3" class="card hidden">
             <h2 style="margin:0 0 12px;font-size:18px;color:var(--p-950);">Finalizar pedido</h2>
             <div id="checkoutAuthPrompt"></div>
@@ -406,8 +441,7 @@
             </form>
           </div>
 
-          <!-- Confirmation -->
-          <div id="builderDone" class="card hidden" style="text-align:center;">
+          <div id="builderDone" class="card hidden center">
             <div style="font-size:44px;">💜</div>
             <h2 style="margin:6px 0;color:var(--p-950);">Pedido registrado!</h2>
             <p style="color:var(--muted);font-size:14px;margin:0 0 14px;">Seu pedido já foi enviado para a loja.</p>
@@ -438,15 +472,18 @@
         <form id="loginForm">
           <div class="field">
             <label for="loginEmail">E-mail</label>
-            <input id="loginEmail" type="email" autocomplete="email" required placeholder="seu@email.com" />
+            <input id="loginEmail" type="email" autocomplete="email" required placeholder="seu@gmail.com" />
           </div>
           <div class="field">
             <label for="loginPass">Senha</label>
-            <input id="loginPass" type="password" autocomplete="current-password" required placeholder="Sua senha" />
+            <div class="pw-wrap">
+              <input id="loginPass" type="password" autocomplete="current-password" required placeholder="Sua senha" />
+              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="loginPass" aria-label="Mostrar ou ocultar senha"></button>
+            </div>
           </div>
           <button class="btn btn-primary btn-block" id="btnLoginSubmit" type="submit">Entrar</button>
-          <div style="text-align:center;margin-top:12px;">
-            <button type="button" class="btn btn-outline btn-sm" data-action="forgot-password">Esqueci minha senha</button>
+          <div class="center" style="margin-top:12px;">
+            <button type="button" class="btn-link" data-action="open-forgot" data-from="auth">Esqueci minha senha</button>
           </div>
         </form>
 
@@ -461,17 +498,164 @@
           </div>
           <div class="field">
             <label for="regEmail">E-mail</label>
-            <input id="regEmail" type="email" autocomplete="email" required placeholder="seu@email.com" />
+            <input id="regEmail" type="email" autocomplete="email" required placeholder="seu@gmail.com" />
           </div>
           <div class="field">
             <label for="regPass">Crie uma senha (mín. 6 caracteres)</label>
-            <input id="regPass" type="password" minlength="6" autocomplete="new-password" required placeholder="Mínimo 6 caracteres" />
+            <div class="pw-wrap">
+              <input id="regPass" type="password" minlength="6" autocomplete="new-password" required placeholder="Mínimo 6 caracteres" />
+              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="regPass" aria-label="Mostrar ou ocultar senha"></button>
+            </div>
           </div>
           <button class="btn btn-primary btn-block" id="btnRegSubmit" type="submit">Criar minha conta</button>
         </form>
 
         <hr style="border:none;border-top:1px solid var(--line);margin:18px 0;" />
         <button class="btn btn-outline btn-block" data-action="guest-continue">Continuar como visitante</button>
+      </div>
+    </section>
+
+    <!-- FORGOT PASSWORD -->
+    <section id="view-forgot-password" class="view">
+      <div class="view-head">
+        <h1>Recuperar senha</h1>
+        <button class="btn btn-outline btn-sm" id="btnForgotBack" data-action="forgot-back">← Voltar ao login</button>
+      </div>
+      <div class="card" style="max-width:460px;margin:0 auto;">
+        <div class="center">
+          <div class="auth-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="M3 7l9 6 9-6"/>
+            </svg>
+          </div>
+          <h2 style="margin:0 0 6px;font-size:20px;color:var(--p-950);">Esqueceu sua senha?</h2>
+          <p style="margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.45;">
+            Digite o e-mail cadastrado na sua conta (como seu Gmail). Vamos enviar um link seguro para você criar uma nova senha.
+          </p>
+        </div>
+
+        <div id="forgotAlert"></div>
+
+        <form id="forgotForm">
+          <div class="field">
+            <label for="forgotEmail">E-mail cadastrado</label>
+            <input id="forgotEmail" type="email" autocomplete="email" required placeholder="exemplo@gmail.com" />
+          </div>
+          <button class="btn btn-primary btn-block" id="btnForgotSubmit" type="submit">Enviar link de recuperação</button>
+        </form>
+
+        <div id="forgotSentPanel" class="hidden center" style="margin-top:14px;">
+          <div class="email-pill" id="forgotSentEmail"></div>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">
+            Abra seu e-mail e clique no link enviado para cadastrar sua nova senha.
+          </p>
+          <div class="actions-row" style="justify-content:center;">
+            <button type="button" class="btn btn-soft btn-sm" id="btnForgotResend" data-action="forgot-resend" disabled>Reenviar link</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="forgot-back">Voltar ao login</button>
+          </div>
+        </div>
+
+        <div class="tips-box">
+          <strong>Não encontrou o e-mail no Gmail?</strong>
+          <ul>
+            <li>Aguarde até 2 minutos e atualize sua caixa de entrada.</li>
+            <li>Verifique as pastas <strong>Spam</strong>, <strong>Lixo Eletrônico</strong> e a aba <strong>Promoções</strong>.</li>
+            <li>Confirme se o endereço foi digitado exatamente como no cadastro.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESET PASSWORD (TELA EXCLUSIVA VIA LINK DO FIREBASE) -->
+    <section id="view-reset-password" class="view">
+      <div class="view-head">
+        <h1>Redefinir senha</h1>
+        <button class="btn btn-outline btn-sm" data-nav="home">← Início</button>
+      </div>
+      <div class="card" style="max-width:460px;margin:0 auto;">
+        <div id="resetLoadingState" class="center">
+          <div class="spinner" aria-hidden="true"></div>
+          <h2 style="margin:0 0 6px;font-size:18px;color:var(--p-950);">Validando link de recuperação...</h2>
+          <p style="margin:0;font-size:13px;color:var(--muted);">Aguarde um instante enquanto confirmamos a segurança do seu link.</p>
+        </div>
+
+        <div id="resetInvalidState" class="hidden center">
+          <div class="auth-hero-icon err" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 8v5M12 16h.01"/>
+            </svg>
+          </div>
+          <h2 style="margin:0 0 6px;font-size:19px;color:var(--p-950);">Link inválido ou expirado</h2>
+          <p id="resetInvalidMsg" style="margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.45;">
+            Este link de redefinição já foi usado, está incompleto ou expirou. Solicite um novo link para continuar.
+          </p>
+          <div class="actions-row" style="justify-content:center;">
+            <button type="button" class="btn btn-primary" data-action="open-forgot" data-from="auth">Solicitar novo link</button>
+            <button type="button" class="btn btn-outline" data-nav="auth" data-auth-mode="login">Ir para o login</button>
+          </div>
+        </div>
+
+        <div id="resetFormState" class="hidden">
+          <div class="center">
+            <div class="auth-hero-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="11" width="16" height="9" rx="2"/>
+                <path d="M8 11V7a4 4 0 018 0v4"/>
+              </svg>
+            </div>
+            <h2 style="margin:0 0 4px;font-size:20px;color:var(--p-950);">Crie sua nova senha</h2>
+            <p style="margin:0;font-size:13px;color:var(--muted);">Conta verificada:</p>
+            <div class="email-pill" id="resetVerifiedEmail"></div>
+          </div>
+
+          <div id="resetAlert"></div>
+
+          <form id="resetPasswordForm">
+            <div class="field">
+              <label for="rpNew">Nova senha</label>
+              <div class="pw-wrap">
+                <input id="rpNew" type="password" minlength="6" autocomplete="new-password" required placeholder="Digite a nova senha" />
+                <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="rpNew" aria-label="Mostrar ou ocultar nova senha"></button>
+              </div>
+              <div class="pw-meter" aria-hidden="true"><div class="pw-meter-bar" id="rpStrengthBar"></div></div>
+              <div class="hint" id="rpStrengthText">Use letras e números para deixar sua senha mais forte.</div>
+            </div>
+
+            <div class="field">
+              <label for="rpConfirm">Confirmar nova senha</label>
+              <div class="pw-wrap">
+                <input id="rpConfirm" type="password" minlength="6" autocomplete="new-password" required placeholder="Repita a nova senha" />
+                <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="rpConfirm" aria-label="Mostrar ou ocultar confirmação"></button>
+              </div>
+            </div>
+
+            <ul class="pw-checks" id="rpChecks">
+              <li id="chkLen">○ Pelo menos 6 caracteres</li>
+              <li id="chkStrong">○ Recomendado: 8+ caracteres com número ou símbolo</li>
+              <li id="chkMatch">○ As duas senhas conferem</li>
+            </ul>
+
+            <button class="btn btn-primary btn-block" id="btnResetSubmit" type="submit" style="margin-top:14px;">Salvar nova senha</button>
+          </form>
+        </div>
+
+        <div id="resetSuccessState" class="hidden center">
+          <div class="auth-hero-icon ok" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <h2 style="margin:0 0 6px;font-size:20px;color:var(--p-950);">Senha redefinida com sucesso!</h2>
+          <p style="margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.45;">
+            Agora você já pode entrar na sua conta usando a nova senha cadastrada.
+          </p>
+          <div class="actions-row" style="justify-content:center;">
+            <button type="button" class="btn btn-primary" data-action="after-reset-login" data-dest="auth">Entrar na minha conta</button>
+            <button type="button" class="btn btn-outline" data-action="after-reset-login" data-dest="admin-login">Entrar no painel adm</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -568,9 +752,27 @@
         <h2 style="margin:0 0 12px;font-size:18px;color:var(--p-950);">Alterar senha</h2>
         <div id="settingsAlert"></div>
         <form id="changePassForm">
-          <div class="field"><label for="cpCurrent">Senha atual</label><input id="cpCurrent" type="password" required /></div>
-          <div class="field"><label for="cpNew">Nova senha (mín. 6 caracteres)</label><input id="cpNew" type="password" minlength="6" required /></div>
-          <div class="field"><label for="cpConfirm">Confirmar nova senha</label><input id="cpConfirm" type="password" minlength="6" required /></div>
+          <div class="field">
+            <label for="cpCurrent">Senha atual</label>
+            <div class="pw-wrap">
+              <input id="cpCurrent" type="password" autocomplete="current-password" required />
+              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="cpCurrent" aria-label="Mostrar ou ocultar senha"></button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cpNew">Nova senha (mín. 6 caracteres)</label>
+            <div class="pw-wrap">
+              <input id="cpNew" type="password" minlength="6" autocomplete="new-password" required />
+              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="cpNew" aria-label="Mostrar ou ocultar senha"></button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cpConfirm">Confirmar nova senha</label>
+            <div class="pw-wrap">
+              <input id="cpConfirm" type="password" minlength="6" autocomplete="new-password" required />
+              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="cpConfirm" aria-label="Mostrar ou ocultar senha"></button>
+            </div>
+          </div>
           <button type="submit" class="btn btn-primary">Atualizar senha</button>
         </form>
       </div>
@@ -583,18 +785,26 @@
         <button class="btn btn-outline btn-sm" data-nav="home">← Início</button>
       </div>
       <div class="card" style="max-width:420px;margin:0 auto;">
-        <p style="font-size:13px;color:var(--muted);margin-top:0;">Acesso exclusivo para a administração da loja.</p>
+        <p style="font-size:13px;color:var(--muted);margin-top:0;line-height:1.45;">
+          Acesso exclusivo para a administração da loja. Contas de clientes comuns não possuem acesso a este painel.
+        </p>
         <div id="adminLoginAlert"></div>
         <form id="adminLoginForm">
           <div class="field">
             <label for="admEmail">E-mail administrativo</label>
-            <input id="admEmail" type="email" required autocomplete="username" placeholder="seu@email.com" />
+            <input id="admEmail" type="email" required autocomplete="username" placeholder="daniele123@danieleacai.br" />
           </div>
           <div class="field">
             <label for="admPass">Senha</label>
-            <input id="admPass" type="password" required autocomplete="current-password" />
+            <div class="pw-wrap">
+              <input id="admPass" type="password" required autocomplete="current-password" />
+              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="admPass" aria-label="Mostrar ou ocultar senha"></button>
+            </div>
           </div>
           <button class="btn btn-primary btn-block" id="btnAdmLogin" type="submit">Entrar no painel</button>
+          <div class="center" style="margin-top:12px;">
+            <button type="button" class="btn-link" data-action="open-forgot" data-from="admin-login">Esqueci minha senha</button>
+          </div>
         </form>
       </div>
     </section>
@@ -616,7 +826,6 @@
         <button class="tab" data-action="adm-tab" data-tab="store">Loja &amp; Senha</button>
       </div>
 
-      <!-- Tab Orders -->
       <div id="admTabOrders">
         <div class="tabs">
           <button class="tab active" data-action="ord-filter" data-filter="todos">Todos</button>
@@ -628,7 +837,6 @@
         <div id="adminOrdersList"></div>
       </div>
 
-      <!-- Tab Ingredients -->
       <div id="admTabIngredients" class="hidden">
         <div class="card">
           <h2 style="margin:0 0 12px;font-size:17px;" id="ingFormTitle">Cadastrar ingrediente</h2>
@@ -668,7 +876,6 @@
         <div id="adminIngList"></div>
       </div>
 
-      <!-- Tab Sizes -->
       <div id="admTabSizes" class="hidden">
         <div class="card">
           <h2 style="margin:0 0 12px;font-size:17px;" id="sizeFormTitle">Cadastrar tamanho</h2>
@@ -697,7 +904,6 @@
         <div id="adminSizeList"></div>
       </div>
 
-      <!-- Tab Store -->
       <div id="admTabStore" class="hidden">
         <div class="card">
           <h2 style="margin:0 0 12px;font-size:17px;">Configurações da loja</h2>
@@ -728,8 +934,27 @@
           <h2 style="margin:0 0 12px;font-size:17px;">Alterar senha da administradora</h2>
           <div id="admPassAlert"></div>
           <form id="admPassForm">
-            <div class="field"><label for="admCpCurrent">Senha atual</label><input id="admCpCurrent" type="password" required /></div>
-            <div class="field"><label for="admCpNew">Nova senha (mín. 6 caracteres)</label><input id="admCpNew" type="password" minlength="6" required /></div>
+            <div class="field">
+              <label for="admCpCurrent">Senha atual</label>
+              <div class="pw-wrap">
+                <input id="admCpCurrent" type="password" autocomplete="current-password" required />
+                <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="admCpCurrent" aria-label="Mostrar ou ocultar senha"></button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="admCpNew">Nova senha (mín. 6 caracteres)</label>
+              <div class="pw-wrap">
+                <input id="admCpNew" type="password" minlength="6" autocomplete="new-password" required />
+                <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="admCpNew" aria-label="Mostrar ou ocultar senha"></button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="admCpConfirm">Confirmar nova senha</label>
+              <div class="pw-wrap">
+                <input id="admCpConfirm" type="password" minlength="6" autocomplete="new-password" required />
+                <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="admCpConfirm" aria-label="Mostrar ou ocultar senha"></button>
+              </div>
+            </div>
             <button type="submit" class="btn btn-primary">Atualizar senha</button>
           </form>
         </div>
@@ -762,7 +987,9 @@
       updateProfile,
       updatePassword,
       reauthenticateWithCredential,
-      sendPasswordResetEmail
+      sendPasswordResetEmail,
+      verifyPasswordResetCode,
+      confirmPasswordReset
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
       getFirestore,
@@ -782,7 +1009,6 @@
       limit
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // Configuração pública do aplicativo Web registrada no Firebase Console
     const firebaseConfig = {
       apiKey: "AIzaSyAFUCVIIWuQN4ENQIyr2xi0byDBrAfW-fI",
       authDomain: "acaidadani-a309d.firebaseapp.com",
@@ -795,14 +1021,19 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    auth.languageCode = "pt-BR";
     const db = getFirestore(app);
 
-    // Estado central
     const state = {
       user: null,
       profile: null,
       isAdmin: false,
+      authSeq: 0,
       guestLocal: false,
+      forgotFrom: "auth",
+      forgotCooldownTimer: null,
+      forgotCooldownSecs: 0,
+      resetAction: { oobCode: "", email: "" },
       store: {
         name: "Açaí da Daniela",
         city: "Itaqui, Paraná",
@@ -818,12 +1049,7 @@
       myOrders: [],
       adminOrders: [],
       adminOrderFilter: "todos",
-      builder: {
-        step: 1,
-        sizeId: null,
-        ingredientIds: [],
-        fulfillment: "entrega"
-      },
+      builder: { step: 1, sizeId: null, ingredientIds: [], fulfillment: "entrega" },
       isSubmitting: false,
       unsubs: { user: [], admin: [] }
     };
@@ -842,9 +1068,10 @@
       cobertura: "Coberturas",
       outro: "Outros"
     };
+    const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const EYE_OFF_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6 0-10-7-10-7a18.5 18.5 0 014.11-5.05M9.9 4.24A10.4 10.4 0 0112 4c6 0 10 7 10 7a18.5 18.5 0 01-2.16 3.19M1 1l22 22"/></svg>`;
     const brlFmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
-    // Helpers seguros
     const $ = (id) => document.getElementById(id);
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const cleanImg = (u) => {
@@ -855,6 +1082,7 @@
     };
     const formatMoney = (cents) => (typeof cents === "number" && Number.isFinite(cents)) ? brlFmt.format(cents / 100) : "A consultar";
     const digitsOnly = (s) => String(s ?? "").replace(/\D/g, "");
+    const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email ?? "").trim());
     const parseMoneyToCents = (raw) => {
       const s = String(raw ?? "").trim().replace(/\s/g, "").replace(/^R\$/i, "");
       if (!s) return null;
@@ -873,7 +1101,7 @@
       el.className = "toast";
       el.textContent = msg;
       $("toastWrap").appendChild(el);
-      setTimeout(() => el.remove(), 3400);
+      setTimeout(() => el.remove(), 3600);
     }
 
     function showAlert(targetId, msg, type = "err") {
@@ -887,20 +1115,40 @@
       const map = {
         "auth/invalid-credential": "E-mail ou senha incorretos.",
         "auth/wrong-password": "Senha incorreta.",
-        "auth/user-not-found": "Conta não encontrada para este e-mail.",
+        "auth/user-not-found": "Não encontramos nenhuma conta cadastrada com este e-mail.",
         "auth/email-already-in-use": "Este e-mail já está cadastrado. Tente entrar.",
-        "auth/invalid-email": "Digite um e-mail válido.",
+        "auth/credential-already-in-use": "Este e-mail já está vinculado a outra conta. Use a aba Entrar.",
+        "auth/invalid-email": "Digite um endereço de e-mail válido.",
+        "auth/missing-email": "Informe seu endereço de e-mail.",
         "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres.",
-        "auth/too-many-requests": "Muitas tentativas. Aguarde alguns instantes e tente novamente.",
-        "auth/operation-not-allowed": "Este método de login ainda não foi ativado na loja.",
+        "auth/too-many-requests": "Muitas tentativas em sequência. Aguarde alguns minutos e tente novamente.",
+        "auth/operation-not-allowed": "Este método de login ainda não foi ativado no Firebase Authentication.",
         "auth/network-request-failed": "Sem conexão com a internet no momento.",
         "auth/requires-recent-login": "Por segurança, saia e entre novamente antes de alterar a senha.",
-        "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "Configuração de acesso inválida. Verifique os dados do aplicativo."
+        "auth/expired-action-code": "Este link de recuperação expirou. Solicite um novo link.",
+        "auth/invalid-action-code": "Este link de recuperação é inválido ou já foi utilizado.",
+        "auth/user-disabled": "Esta conta está desativada. Procure o suporte da loja.",
+        "auth/unauthorized-continue-uri": "Domínio de redirecionamento ainda não autorizado no Firebase Authentication.",
+        "auth/invalid-continue-uri": "Endereço de redirecionamento inválido.",
+        "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "Configuração de acesso inválida. Verifique os dados do aplicativo Web."
       };
       return map[code] || "Não foi possível concluir a ação agora. Tente novamente.";
     }
 
-    // Ilustração vetorial da tigela com camadas dinâmicas
+    function initPasswordToggles() {
+      document.querySelectorAll(".pw-toggle").forEach((btn) => { btn.innerHTML = EYE_OPEN_SVG; });
+    }
+
+    async function verifyIsAdmin(user) {
+      if (!user || user.isAnonymous) return false;
+      try {
+        const snap = await getDoc(doc(db, "admins", user.uid));
+        return snap.exists() && snap.data()?.active === true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function renderBowlSvg(selectedNames = []) {
       const lower = selectedNames.map((n) => n.toLowerCase());
       const has = (k) => lower.some((n) => n.includes(k));
@@ -961,7 +1209,6 @@
       </svg>`;
     }
 
-    // Cálculo de valores
     function calculateTotals() {
       const size = state.sizes.find((s) => s.id === state.builder.sizeId);
       const selectedIngs = state.ingredients.filter((i) => state.builder.ingredientIds.includes(i.id));
@@ -990,23 +1237,28 @@
       return { size, pricedIngs, freeLimit, deliveryFeeCents, totalCents, hasConsult };
     }
 
-    // Roteamento seguro
-    const ROUTES = ["home", "builder", "auth", "profile", "addresses", "my-orders", "settings", "admin-login", "admin"];
+    const ROUTES = [
+      "home", "builder", "auth", "forgot-password", "reset-password",
+      "profile", "addresses", "my-orders", "settings", "admin-login", "admin"
+    ];
+
     function navigate(route, opts = {}) {
       if (!ROUTES.includes(route)) route = "home";
       if (route === "admin" && !state.isAdmin) {
-        route = "admin-login";
+        if (state.user && !state.user.isAnonymous) {
+          toast("Acesso restrito. Esta conta não tem permissão administrativa.");
+          route = "home";
+        } else {
+          route = "admin-login";
+        }
       }
-      if (["profile", "addresses", "settings"].includes(route) && (!state.user || state.user.isAnonymous)) {
-        route = "auth";
-      }
-      if (route === "my-orders" && !state.user) {
-        route = "auth";
-      }
-      location.hash = "#" + route;
+      if (["profile", "addresses", "settings"].includes(route) && (!state.user || state.user.isAnonymous)) route = "auth";
+      if (route === "my-orders" && !state.user) route = "auth";
+      if (!opts.skipHash) location.hash = "#" + route;
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
       $("view-" + route)?.classList.add("active");
       if (route === "auth" && opts.mode) switchAuthTab(opts.mode);
+      if (route === "forgot-password") prepareForgotView(opts.from);
       if (route === "builder") renderBuilder();
       if (route === "profile") renderProfile();
       if (route === "addresses") renderAddresses();
@@ -1016,20 +1268,19 @@
     }
 
     window.addEventListener("hashchange", () => {
-      const r = (location.hash || "#home").slice(1);
-      if (ROUTES.includes(r)) {
-        if (r === "admin" && !state.isAdmin) return navigate("admin-login");
-        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-        $("view-" + r)?.classList.add("active");
-        if (r === "builder") renderBuilder();
-        if (r === "profile") renderProfile();
-        if (r === "addresses") renderAddresses();
-        if (r === "my-orders") renderMyOrders();
-        if (r === "admin") renderAdmin();
-      }
+      const r = (location.hash || "#home").slice(1).split("?")[0];
+      if (!ROUTES.includes(r)) return;
+      if (r === "admin" && !state.isAdmin) return navigate("admin");
+      if (["profile", "addresses", "settings"].includes(r) && (!state.user || state.user.isAnonymous)) return navigate("auth");
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      $("view-" + r)?.classList.add("active");
+      if (r === "builder") renderBuilder();
+      if (r === "profile") renderProfile();
+      if (r === "addresses") renderAddresses();
+      if (r === "my-orders") renderMyOrders();
+      if (r === "admin") renderAdmin();
     });
 
-    // Listeners públicos em tempo real (loja, tamanhos, ingredientes)
     onSnapshot(doc(db, "config", "store"), (snap) => {
       if (snap.exists()) state.store = { ...state.store, ...snap.data() };
       renderStoreBranding();
@@ -1052,6 +1303,17 @@
     function clearUnsubs(group) {
       state.unsubs[group].forEach((u) => { try { u(); } catch (_) {} });
       state.unsubs[group] = [];
+    }
+
+    function attachAdminOrdersListener() {
+      clearUnsubs("admin");
+      const admQ = query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(200));
+      state.unsubs.admin.push(onSnapshot(admQ, (snap) => {
+        state.adminOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const newCount = state.adminOrders.filter((o) => o.status === "recebido").length;
+        $("admNewCount").textContent = newCount ? `(${newCount})` : "";
+        if ($("view-admin").classList.contains("active")) renderAdminOrders();
+      }, () => {}));
     }
 
     function renderStoreBranding() {
@@ -1097,8 +1359,8 @@
       }
     }
 
-    // Autenticação e separação de permissões
     onAuthStateChanged(auth, async (user) => {
+      const seq = ++state.authSeq;
       clearUnsubs("user");
       clearUnsubs("admin");
       state.user = user;
@@ -1109,15 +1371,11 @@
       state.adminOrders = [];
 
       if (user) {
-        // Verifica permissão de admin EXCLUSIVAMENTE no Firestore (/admins/{uid})
-        if (!user.isAnonymous) {
-          try {
-            const adminSnap = await getDoc(doc(db, "admins", user.uid));
-            state.isAdmin = adminSnap.exists();
-          } catch (_) {
-            state.isAdmin = false;
-          }
+        const isAdm = await verifyIsAdmin(user);
+        if (seq !== state.authSeq) return;
+        state.isAdmin = isAdm;
 
+        if (!user.isAnonymous) {
           state.unsubs.user.push(onSnapshot(doc(db, "users", user.uid), (snap) => {
             if (snap.exists()) state.profile = snap.data();
             renderHeaderUser();
@@ -1131,7 +1389,6 @@
           }, () => {}));
         }
 
-        // Listener em tempo real SOMENTE dos pedidos do próprio usuário
         const myQ = query(collection(db, "orders"), where("userId", "==", user.uid), limit(100));
         state.unsubs.user.push(onSnapshot(myQ, (snap) => {
           state.myOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
@@ -1139,20 +1396,216 @@
           if ($("view-my-orders").classList.contains("active")) renderMyOrders();
         }, () => {}));
 
-        // Se for admin real, abre listener em tempo real de todos os pedidos
-        if (state.isAdmin) {
-          const admQ = query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(200));
-          state.unsubs.admin.push(onSnapshot(admQ, (snap) => {
-            state.adminOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            const newCount = state.adminOrders.filter((o) => o.status === "recebido").length;
-            $("admNewCount").textContent = newCount ? `(${newCount})` : "";
-            if ($("view-admin").classList.contains("active")) renderAdminOrders();
-          }, () => {}));
-        }
+        if (state.isAdmin) attachAdminOrdersListener();
       }
 
       renderHeaderUser();
-      if (location.hash === "#admin" && !state.isAdmin) navigate("admin-login");
+      const currentRoute = (location.hash || "#home").slice(1).split("?")[0];
+      if (currentRoute === "admin" && !state.isAdmin) navigate("admin-login");
+    });
+
+    // Recuperação e redefinição de senha (Firebase Authentication)
+    function prepareForgotView(from) {
+      if (from === "admin-login" || from === "auth") state.forgotFrom = from;
+      $("btnForgotBack").textContent = state.forgotFrom === "admin-login" ? "← Voltar ao login adm" : "← Voltar ao login";
+      const prefill = state.forgotFrom === "admin-login" ? $("admEmail").value.trim() : $("loginEmail").value.trim();
+      if (prefill && !$("forgotEmail").value.trim()) $("forgotEmail").value = prefill;
+      showAlert("forgotAlert", "");
+      $("forgotSentPanel").classList.add("hidden");
+    }
+
+    function startResendCooldown(seconds = 60) {
+      clearInterval(state.forgotCooldownTimer);
+      state.forgotCooldownSecs = seconds;
+      const btn = $("btnForgotResend");
+      btn.disabled = true;
+      btn.textContent = `Reenviar em ${state.forgotCooldownSecs}s`;
+      state.forgotCooldownTimer = setInterval(() => {
+        state.forgotCooldownSecs -= 1;
+        if (state.forgotCooldownSecs <= 0) {
+          clearInterval(state.forgotCooldownTimer);
+          btn.disabled = false;
+          btn.textContent = "Reenviar link";
+        } else {
+          btn.textContent = `Reenviar em ${state.forgotCooldownSecs}s`;
+        }
+      }, 1000);
+    }
+
+    async function sendResetEmailWithFallback(email) {
+      const canUseContinueUrl =
+        window.location.protocol === "https:" ||
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1";
+
+      if (canUseContinueUrl) {
+        const actionCodeSettings = {
+          url: `${window.location.origin}${window.location.pathname}`,
+          handleCodeInApp: true
+        };
+        try {
+          await sendPasswordResetEmail(auth, email, actionCodeSettings);
+          return;
+        } catch (err) {
+          if (err?.code === "auth/unauthorized-continue-uri" || err?.code === "auth/invalid-continue-uri") {
+            await sendPasswordResetEmail(auth, email);
+            return;
+          }
+          throw err;
+        }
+      }
+      await sendPasswordResetEmail(auth, email);
+    }
+
+    async function handleForgotPasswordRequest(email) {
+      showAlert("forgotAlert", "");
+      if (!isValidEmail(email)) return showAlert("forgotAlert", "Digite um endereço de e-mail válido.");
+      const btn = $("btnForgotSubmit");
+      btn.disabled = true;
+      btn.textContent = "Enviando link...";
+      try {
+        await sendResetEmailWithFallback(email);
+        $("forgotSentEmail").textContent = email;
+        $("forgotSentPanel").classList.remove("hidden");
+        showAlert(
+          "forgotAlert",
+          "Se este e-mail estiver cadastrado, enviamos o link de recuperação para a sua caixa de entrada (verifique também Spam/Promoções).",
+          "ok"
+        );
+        startResendCooldown(60);
+        toast("Solicitação de recuperação enviada!");
+      } catch (err) {
+        showAlert("forgotAlert", friendlyAuthError(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Enviar link de recuperação";
+      }
+    }
+
+    $("forgotForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await handleForgotPasswordRequest($("forgotEmail").value.trim());
+    });
+
+    function showResetState(which) {
+      $("resetLoadingState").classList.toggle("hidden", which !== "loading");
+      $("resetInvalidState").classList.toggle("hidden", which !== "invalid");
+      $("resetFormState").classList.toggle("hidden", which !== "form");
+      $("resetSuccessState").classList.toggle("hidden", which !== "success");
+    }
+
+    function updateResetStrengthUI() {
+      const pw = $("rpNew").value;
+      const cf = $("rpConfirm").value;
+      const lenOk = pw.length >= 6;
+      const strongOk = pw.length >= 8 && (/\d/.test(pw) || /[^a-zA-Z0-9]/.test(pw));
+      const matchOk = pw.length > 0 && pw === cf;
+
+      let score = 0;
+      if (pw.length >= 6) score += 35;
+      if (pw.length >= 8) score += 25;
+      if (/\d/.test(pw)) score += 20;
+      if (/[^a-zA-Z0-9]/.test(pw) || (/[A-Z]/.test(pw) && /[a-z]/.test(pw))) score += 20;
+
+      const bar = $("rpStrengthBar");
+      bar.style.width = pw ? `${Math.min(100, score)}%` : "0%";
+      if (score < 50) {
+        bar.style.background = "#ef4444";
+        $("rpStrengthText").textContent = pw ? "Senha fraca — adicione mais caracteres e números." : "Use letras e números para deixar sua senha mais forte.";
+      } else if (score < 80) {
+        bar.style.background = "#f59e0b";
+        $("rpStrengthText").textContent = "Senha média — incluir símbolos ou mais caracteres ajuda.";
+      } else {
+        bar.style.background = "#16a34a";
+        $("rpStrengthText").textContent = "Senha forte!";
+      }
+
+      $("chkLen").className = lenOk ? "ok" : "";
+      $("chkLen").textContent = `${lenOk ? "✓" : "○"} Pelo menos 6 caracteres`;
+      $("chkStrong").className = strongOk ? "ok" : "";
+      $("chkStrong").textContent = `${strongOk ? "✓" : "○"} Recomendado: 8+ caracteres com número ou símbolo`;
+      $("chkMatch").className = matchOk ? "ok" : "";
+      $("chkMatch").textContent = `${matchOk ? "✓" : "○"} As duas senhas conferem`;
+    }
+
+    $("rpNew").addEventListener("input", updateResetStrengthUI);
+    $("rpConfirm").addEventListener("input", updateResetStrengthUI);
+
+    function extractActionParams() {
+      const searchParams = new URLSearchParams(window.location.search);
+      let mode = searchParams.get("mode");
+      let oobCode = searchParams.get("oobCode");
+
+      if ((!mode || !oobCode) && window.location.hash.includes("?")) {
+        const hashParams = new URLSearchParams(window.location.hash.split("?")[1]);
+        mode = mode || hashParams.get("mode");
+        oobCode = oobCode || hashParams.get("oobCode");
+      }
+      return { mode, oobCode };
+    }
+
+    function clearSensitiveUrlParams(targetHash = "#reset-password") {
+      try {
+        window.history.replaceState({}, document.title, `${window.location.pathname}${targetHash}`);
+      } catch (_) {}
+    }
+
+    async function handleIncomingResetAction(oobCode) {
+      state.resetAction = { oobCode: String(oobCode || "").trim(), email: "" };
+      navigate("reset-password", { skipHash: true });
+      clearSensitiveUrlParams("#reset-password");
+      showResetState("loading");
+      showAlert("resetAlert", "");
+
+      if (!state.resetAction.oobCode) {
+        $("resetInvalidMsg").textContent = "Link de recuperação incompleto. Solicite um novo link.";
+        showResetState("invalid");
+        return;
+      }
+
+      try {
+        const verifiedEmail = await verifyPasswordResetCode(auth, state.resetAction.oobCode);
+        state.resetAction.email = verifiedEmail;
+        $("resetVerifiedEmail").textContent = verifiedEmail;
+        $("resetPasswordForm").reset();
+        updateResetStrengthUI();
+        showResetState("form");
+      } catch (err) {
+        $("resetInvalidMsg").textContent = friendlyAuthError(err);
+        showResetState("invalid");
+      }
+    }
+
+    $("resetPasswordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showAlert("resetAlert", "");
+      const newPass = $("rpNew").value;
+      const confirmPass = $("rpConfirm").value;
+
+      if (newPass.length < 6) return showAlert("resetAlert", "A nova senha deve ter pelo menos 6 caracteres.");
+      if (newPass !== confirmPass) return showAlert("resetAlert", "As senhas digitadas não conferem.");
+      if (!state.resetAction.oobCode) return showResetState("invalid");
+
+      const btn = $("btnResetSubmit");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+      try {
+        await confirmPasswordReset(auth, state.resetAction.oobCode, newPass);
+        state.resetAction.oobCode = "";
+        $("resetPasswordForm").reset();
+        showResetState("success");
+        toast("Senha redefinida com sucesso!");
+      } catch (err) {
+        if (err?.code === "auth/expired-action-code" || err?.code === "auth/invalid-action-code") {
+          $("resetInvalidMsg").textContent = friendlyAuthError(err);
+          showResetState("invalid");
+        } else {
+          showAlert("resetAlert", friendlyAuthError(err));
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Salvar nova senha";
+      }
     });
 
     // Builder
@@ -1160,7 +1613,6 @@
       const availSizes = state.sizes.filter((s) => s.available !== false);
       const availIngs = state.ingredients.filter((i) => i.available !== false);
 
-      // Step dots & visibility
       [1, 2, 3].forEach((n) => {
         $("stepDot" + n).className = "step-dot" + (state.builder.step === n ? " active" : state.builder.step > n ? " done" : "");
         $("builderStep" + n).classList.toggle("hidden", state.builder.step !== n);
@@ -1173,7 +1625,6 @@
         showAlert("builderAlert", "");
       }
 
-      // Sizes
       if (!availSizes.length) {
         $("sizesList").innerHTML = `<div class="empty" style="grid-column:1/-1;">Tamanhos em atualização. Volte em instantes ou peça pelo WhatsApp.</div>`;
       } else {
@@ -1190,7 +1641,6 @@
         }).join("");
       }
 
-      // Ingredients grouped
       const size = availSizes.find((s) => s.id === state.builder.sizeId);
       const freeLim = Number(size?.maxFreeToppings || 0);
       $("freeToppingsInfo").textContent = freeLim > 0 ? `Até ${freeLim} grátis` : "Adicionais conforme item";
@@ -1220,7 +1670,6 @@
         `).join("");
       }
 
-      // Preview
       const selectedObjs = state.ingredients.filter((i) => state.builder.ingredientIds.includes(i.id));
       $("builderBowlPreview").innerHTML = renderBowlSvg(selectedObjs.map((i) => i.name));
       $("previewSizeName").textContent = size ? size.name : "Escolha um tamanho";
@@ -1240,7 +1689,6 @@
       $("previewSummary").innerHTML = totalHtml;
       $("checkoutTotals").innerHTML = totalHtml;
 
-      // Checkout fields
       const isDeliv = state.builder.fulfillment === "entrega";
       $("btnFulfillEntrega").className = "btn " + (isDeliv ? "btn-primary" : "btn-outline");
       $("btnFulfillRetirada").className = "btn " + (!isDeliv ? "btn-primary" : "btn-outline");
@@ -1268,7 +1716,6 @@
         state.addresses.map((a) => `<option value="${esc(a.id)}">${esc(a.label)} — ${esc(a.street)}, ${esc(a.number)}</option>`).join("");
     }
 
-    // Enviar pedido com runTransaction (validação de preços + proteção contra duplicidade)
     let pendingOrderKey = null;
     function getOrderKey() {
       if (!pendingOrderKey) {
@@ -1284,12 +1731,11 @@
       if (state.store.acceptingOrders === false) return showAlert("builderAlert", "A loja pausou novos pedidos no momento.", "warn");
       if (!state.builder.sizeId) return showAlert("builderAlert", "Escolha um tamanho de açaí primeiro.");
 
-      // Garante UID autenticado (real ou anônimo, se ativo no Firebase)
       if (!state.user) {
         try {
           const res = await signInAnonymously(auth);
           state.user = res.user;
-        } catch (err) {
+        } catch (_) {
           showAlert("builderAlert", "Para enviar o pedido pelo site, entre na sua conta ou crie um cadastro rapidinho.", "warn");
           navigate("auth", { mode: "register" });
           return;
@@ -1327,7 +1773,6 @@
         const ingRefs = state.builder.ingredientIds.map((id) => doc(db, "ingredients", id));
 
         const finalOrder = await runTransaction(db, async (tx) => {
-          // 1. Todas as leituras primeiro
           const existingSnap = await tx.get(orderRef);
           if (existingSnap.exists()) return { id: orderId, ...existingSnap.data(), duplicate: true };
 
@@ -1395,7 +1840,6 @@
             updatedAt: serverTimestamp()
           };
 
-          // 2. Escritas
           tx.set(orderRef, payload);
           tx.set(rateRef, { lastOrderAt: serverTimestamp() });
           return { id: orderId, ...payload };
@@ -1446,7 +1890,6 @@
       }
     }
 
-    // Auth forms
     function switchAuthTab(mode) {
       const isLogin = mode !== "register";
       $("authTabLogin").classList.toggle("active", isLogin);
@@ -1491,10 +1934,7 @@
         }
         await updateProfile(cred.user, { displayName: name });
         await setDoc(doc(db, "users", cred.user.uid), {
-          name,
-          email,
-          phone,
-          photoUrl: "",
+          name, email, phone, photoUrl: "",
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         }, { merge: true });
@@ -1506,7 +1946,6 @@
       } finally { btn.disabled = false; }
     });
 
-    // Perfil & foto comprimida
     function renderProfile() {
       const u = state.user;
       if (!u || u.isAnonymous) return;
@@ -1560,7 +1999,6 @@
       reader.readAsDataURL(file);
     });
 
-    // Endereços
     function renderAddresses() {
       if (!state.addresses.length) {
         $("addressesList").innerHTML = `<div class="card empty">Você ainda não cadastrou nenhum endereço.</div>`;
@@ -1608,7 +2046,6 @@
       }
     });
 
-    // Meus pedidos
     function renderMyOrders() {
       if (!state.myOrders.length) {
         $("myOrdersList").innerHTML = `<div class="card empty">Você ainda não realizou pedidos pelo site.</div>`;
@@ -1632,10 +2069,11 @@
       }).join("");
     }
 
-    // Troca de senha (cliente e admin)
     async function handlePasswordUpdate(curId, newId, confirmId, alertId) {
+      showAlert(alertId, "");
       const cur = $(curId).value;
       const nw = $(newId).value;
+      if (nw.length < 6) return showAlert(alertId, "A nova senha precisa ter pelo menos 6 caracteres.");
       if (confirmId && nw !== $(confirmId).value) return showAlert(alertId, "A confirmação de senha não confere.");
       if (!state.user || state.user.isAnonymous) return;
       try {
@@ -1649,32 +2087,43 @@
       }
     }
 
-    $("changePassForm").addEventListener("submit", (e) => { e.preventDefault(); handlePasswordUpdate("cpCurrent", "cpNew", "cpConfirm", "settingsAlert"); });
-    $("admPassForm").addEventListener("submit", (e) => { e.preventDefault(); handlePasswordUpdate("admCpCurrent", "admCpNew", null, "admPassAlert"); });
+    $("changePassForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      handlePasswordUpdate("cpCurrent", "cpNew", "cpConfirm", "settingsAlert");
+    });
+    $("admPassForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      handlePasswordUpdate("admCpCurrent", "admCpNew", "admCpConfirm", "admPassAlert");
+    });
 
-    // Admin Login (sem senhas embutidas no código)
     $("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       showAlert("adminLoginAlert", "");
       const btn = $("btnAdmLogin");
       btn.disabled = true;
+      btn.textContent = "Verificando...";
       try {
         const cred = await signInWithEmailAndPassword(auth, $("admEmail").value.trim(), $("admPass").value);
-        const adminSnap = await getDoc(doc(db, "admins", cred.user.uid));
-        if (!adminSnap.exists()) {
+        const isAdm = await verifyIsAdmin(cred.user);
+        if (!isAdm) {
           await signOut(auth);
-          showAlert("adminLoginAlert", "Esta conta não possui permissão administrativa.");
+          state.isAdmin = false;
+          showAlert("adminLoginAlert", "Acesso negado. Esta conta é de cliente comum e não possui permissão administrativa.");
           return;
         }
         state.isAdmin = true;
+        attachAdminOrdersListener();
+        $("admPass").value = "";
         toast("Bem-vinda ao painel!");
         navigate("admin");
       } catch (err) {
         showAlert("adminLoginAlert", friendlyAuthError(err));
-      } finally { btn.disabled = false; }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar no painel";
+      }
     });
 
-    // Render Admin
     function renderAdmin() {
       renderAdminOrders();
       renderAdminIngredients();
@@ -1851,7 +2300,6 @@
       } catch (_) { showAlert("storeAlert", "Erro ao salvar dados da loja."); }
     });
 
-    // Listeners de UI delegados
     $("coPayment").addEventListener("change", () => {
       $("changeWrap").classList.toggle("hidden", $("coPayment").value !== "Dinheiro");
     });
@@ -1877,7 +2325,28 @@
       if (!btn) return;
       const act = btn.dataset.action;
 
-      if (act === "header-account") {
+      if (act === "toggle-pw") {
+        const input = $(btn.dataset.target);
+        if (!input) return;
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
+      }
+      else if (act === "open-forgot") navigate("forgot-password", { from: btn.dataset.from || "auth" });
+      else if (act === "forgot-back") navigate(state.forgotFrom === "admin-login" ? "admin-login" : "auth", { mode: "login" });
+      else if (act === "forgot-resend") {
+        if (state.forgotCooldownSecs > 0) return;
+        await handleForgotPasswordRequest($("forgotEmail").value.trim());
+      }
+      else if (act === "after-reset-login") {
+        const dest = btn.dataset.dest === "admin-login" ? "admin-login" : "auth";
+        if (state.resetAction.email) {
+          if (dest === "admin-login") $("admEmail").value = state.resetAction.email;
+          else $("loginEmail").value = state.resetAction.email;
+        }
+        navigate(dest, { mode: "login" });
+      }
+      else if (act === "header-account") {
         if (state.user && !state.user.isAnonymous) navigate("profile");
         else navigate("auth", { mode: "login" });
       }
@@ -1893,14 +2362,6 @@
         window.open(`https://wa.me/${wp}?text=${encodeURIComponent("Olá! Gostaria de fazer um pedido no " + (state.store.name || "Açaí da Daniela") + ".")}`, "_blank", "noopener");
       }
       else if (act === "auth-tab") switchAuthTab(btn.dataset.mode);
-      else if (act === "forgot-password") {
-        const email = $("loginEmail").value.trim();
-        if (!email) return showAlert("authAlert", "Digite seu e-mail no campo acima e clique novamente.");
-        try {
-          await sendPasswordResetEmail(auth, email);
-          showAlert("authAlert", "Enviamos um link de redefinição para o seu e-mail.", "ok");
-        } catch (err) { showAlert("authAlert", friendlyAuthError(err)); }
-      }
       else if (act === "logout") {
         await signOut(auth);
         state.guestLocal = false;
@@ -2040,12 +2501,22 @@
       }
     });
 
-    // Inicialização visual imediata na tela do cliente
+    initPasswordToggles();
     $("homeBowlArt").innerHTML = renderBowlSvg(["morango", "banana", "granola", "leite condensado", "leite em pó"]);
-    if (location.hash === "#admin" || location.hash === "#admin-login") {
-      location.hash = "#home";
+
+    const { mode: actionMode, oobCode: actionOobCode } = extractActionParams();
+    if (actionMode === "resetPassword" && actionOobCode) {
+      handleIncomingResetAction(actionOobCode);
+    } else if (actionMode === "resetPassword") {
+      navigate("reset-password", { skipHash: true });
+      $("resetInvalidMsg").textContent = "Link de recuperação incompleto. Solicite um novo link.";
+      showResetState("invalid");
+    } else {
+      if (location.hash === "#admin" || location.hash === "#admin-login" || location.hash === "#reset-password") {
+        location.hash = "#home";
+      }
+      navigate("home");
     }
-    navigate("home");
   </script>
 </body>
 </html>
