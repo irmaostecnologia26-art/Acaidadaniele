@@ -1,0 +1,17 @@
+{
+  "name": "Açaí da Daniela",
+  "short_name": "Açaí Daniela",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF9FC",
+  "theme_color": "#4C1D95",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
