@@ -1,0 +1,189 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidPrice(val) {
+      return (val is int || val is float) && val >= 0 && val <= 10000;
+    }
+
+    function isValidOrderStatus(s) {
+      return s in [
+        'recebido',
+        'aceito',
+        'em_preparo',
+        'saiu_entrega',
+        'pronto_retirada',
+        'entregue',
+        'recusado',
+        'cancelado'
+      ];
+    }
+
+    function isAllowedStorageUrl(url) {
+      return url == ''
+        || (url is string
+            && url.size() <= 2048
+            && (url.matches('^https://firebasestorage\\.googleapis\\.com/.*')
+                || url.matches('^https://[^/]+\\.firebasestorage\\.app/.*')));
+    }
+
+    function hasValidCatalogImage(d) {
+      return (!('imageUrl' in d) || isAllowedStorageUrl(d.imageUrl))
+        && (!('imagePath' in d) || (d.imagePath is string && d.imagePath.size() <= 500
+            && (d.imagePath == '' || d.imagePath.split('/')[0] == 'catalog')));
+    }
+
+    function hasValidUserPhoto(d, uid) {
+      return (!('photoUrl' in d) || isAllowedStorageUrl(d.photoUrl))
+        && (!('photoPath' in d) || (d.photoPath is string && d.photoPath.size() <= 500
+            && (d.photoPath == ''
+                || (d.photoPath.split('/').size() >= 3
+                    && d.photoPath.split('/')[0] == 'users'
+                    && d.photoPath.split('/')[1] == uid))));
+    }
+
+    function isValidCatalogItem(d) {
+      return isValidString(d.name, 1, 80)
+        && isValidPrice(d.price)
+        && d.active is bool
+        && (!('sortOrder' in d) || ((d.sortOrder is int || d.sortOrder is float) && d.sortOrder >= 0 && d.sortOrder <= 9999))
+        && hasValidCatalogImage(d);
+    }
+
+    function isValidAddress(d) {
+      return isValidString(d.label, 1, 40)
+        && isValidString(d.street, 2, 120)
+        && isValidString(d.number, 1, 20)
+        && isValidString(d.neighborhood, 2, 80)
+        && (!('complement' in d) || (d.complement is string && d.complement.size() <= 80))
+        && (!('reference' in d) || (d.reference is string && d.reference.size() <= 120))
+        && (!('isDefault' in d) || d.isDefault is bool);
+    }
+
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    match /config/store {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && isValidString(request.resource.data.storeName, 1, 80)
+        && (!('storeAddress' in request.resource.data) || isValidString(request.resource.data.storeAddress, 0, 200))
+        && (!('openingHours' in request.resource.data) || isValidString(request.resource.data.openingHours, 0, 200))
+        && (!('estimatedTime' in request.resource.data) || isValidString(request.resource.data.estimatedTime, 0, 60))
+        && (!('whatsapp' in request.resource.data) || isValidString(request.resource.data.whatsapp, 0, 20))
+        && (!('pixKey' in request.resource.data) || isValidString(request.resource.data.pixKey, 0, 120))
+        && isValidPrice(request.resource.data.deliveryFee)
+        && (!('minOrderValue' in request.resource.data) || isValidPrice(request.resource.data.minOrderValue))
+        && request.resource.data.isOpen is bool
+        && request.resource.data.acceptedPayments is list
+        && request.resource.data.acceptedPayments.size() >= 1
+        && request.resource.data.acceptedPayments.size() <= 3
+        && request.resource.data.acceptedPayments.hasOnly(['pix', 'cartao', 'dinheiro']);
+      allow delete: if false;
+    }
+
+    match /sizes/{sizeId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && isValidCatalogItem(request.resource.data)
+        && (!('volume' in request.resource.data) || isValidString(request.resource.data.volume, 0, 40))
+        && (!('includedCount' in request.resource.data) || (request.resource.data.includedCount is int && request.resource.data.includedCount >= 0 && request.resource.data.includedCount <= 30));
+      allow delete: if isAdmin();
+    }
+
+    match /ingredients/{ingId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && isValidCatalogItem(request.resource.data)
+        && (!('category' in request.resource.data) || isValidString(request.resource.data.category, 1, 40))
+        && (!('freeEligible' in request.resource.data) || request.resource.data.freeEligible is bool);
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && isValidCatalogItem(request.resource.data)
+        && (!('category' in request.resource.data) || isValidString(request.resource.data.category, 1, 40))
+        && (!('description' in request.resource.data) || isValidString(request.resource.data.description, 0, 280))
+        && (!('featured' in request.resource.data) || request.resource.data.featured is bool);
+      allow delete: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && !('role' in request.resource.data)
+        && !('isAdmin' in request.resource.data)
+        && !('active' in request.resource.data)
+        && (!('name' in request.resource.data) || isValidString(request.resource.data.name, 0, 100))
+        && (!('phone' in request.resource.data) || isValidString(request.resource.data.phone, 0, 25))
+        && (!('email' in request.resource.data) || isValidString(request.resource.data.email, 0, 120))
+        && hasValidUserPhoto(request.resource.data, uid);
+      allow update: if (isOwner(uid) || isAdmin())
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isAdmin', 'active', 'uid'])
+        && (!('name' in request.resource.data) || isValidString(request.resource.data.name, 0, 100))
+        && (!('phone' in request.resource.data) || isValidString(request.resource.data.phone, 0, 25))
+        && (!('email' in request.resource.data) || isValidString(request.resource.data.email, 0, 120))
+        && hasValidUserPhoto(request.resource.data, uid);
+      allow delete: if false;
+
+      match /addresses/{addrId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create, update: if (isOwner(uid) || isAdmin()) && isValidAddress(request.resource.data);
+        allow delete: if isOwner(uid) || isAdmin();
+      }
+    }
+
+    match /ratelimits/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if false;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusReason', 'updatedAt', 'updatedBy', 'statusHistory'])
+        && isValidOrderStatus(request.resource.data.status)
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && (!('statusReason' in request.resource.data) || isValidString(request.resource.data.statusReason, 0, 240))
+        && (!('statusHistory' in request.resource.data) || (request.resource.data.statusHistory is list && request.resource.data.statusHistory.size() <= 30));
+      allow delete: if false;
+    }
+
+    match /backups/{backupId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['createdBy', 'createdAt', 'type'])
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
