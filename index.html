@@ -3,2520 +3,434 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#4c1d95" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Açaí da Daniela — Itaqui, PR</title>
-  <style>
-    :root {
-      --p-950: #2e1065;
-      --p-900: #4c1d95;
-      --p-700: #6d28d9;
-      --p-500: #8b5cf6;
-      --lilac-200: #ddd6fe;
-      --lilac-100: #f3e8ff;
-      --lilac-50: #faf5ff;
-      --pink-600: #db2777;
-      --pink-500: #ec4899;
-      --pink-100: #fce7f3;
-      --white: #ffffff;
-      --ink: #1f1633;
-      --muted: #6b5e80;
-      --line: #e9d8fd;
-      --ok: #15803d;
-      --ok-bg: #dcfce7;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
-      --err: #b91c1c;
-      --err-bg: #fee2e2;
-      --radius: 18px;
-      --shadow: 0 10px 28px rgba(76, 29, 149, 0.12);
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; min-height: 100%; background: linear-gradient(180deg, var(--lilac-50) 0%, #fff 55%, var(--pink-100) 100%); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-    body { display: flex; flex-direction: column; min-height: 100dvh; }
-    a { color: var(--p-700); text-decoration: none; }
-    button, input, select, textarea { font: inherit; }
-    img { max-width: 100%; display: block; }
-
-    .topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-    }
-    .topbar-inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; background: none; border: none; padding: 0; text-align: left; }
-    .brand-logo { width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(135deg, var(--p-900), var(--pink-500)); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(109, 40, 217, 0.3); }
-    .brand-title { font-size: 16px; font-weight: 800; color: var(--p-950); line-height: 1.1; display: block; }
-    .brand-sub { font-size: 11px; color: var(--muted); display: block; }
-
-    .user-chip {
-      display: inline-flex; align-items: center; gap: 8px;
-      border: 1px solid var(--line); background: var(--white);
-      border-radius: 999px; padding: 4px 12px 4px 5px;
-      cursor: pointer; color: var(--p-950); font-size: 13px; font-weight: 600;
-      box-shadow: 0 2px 8px rgba(76, 29, 149, 0.06);
-    }
-    .avatar {
-      width: 32px; height: 32px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--p-500), var(--pink-500));
-      color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px;
-      overflow: hidden; flex-shrink: 0;
-    }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .avatar-lg { width: 76px; height: 76px; font-size: 28px; border: 3px solid var(--lilac-200); }
-
-    .container { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 18px 16px 40px; }
-    .view { display: none; animation: fadeUp .22s ease; }
-    .view.active { display: block; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    .guest-bar {
-      background: var(--white); border: 1px solid var(--line); border-radius: 16px;
-      padding: 12px 14px; margin-bottom: 16px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 0 4px 14px rgba(76, 29, 149, 0.06);
-    }
-    .guest-bar p { margin: 0; font-size: 13px; color: var(--muted); }
-    .guest-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .alert { padding: 11px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.45; }
-    .alert-err { background: var(--err-bg); color: var(--err); border: 1px solid #fecaca; }
-    .alert-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
-    .alert-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
-    .alert-info { background: var(--lilac-100); color: var(--p-900); border: 1px solid var(--lilac-200); }
-
-    .card {
-      background: var(--white); border: 1px solid var(--line);
-      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-    .hero-home { text-align: center; padding: 26px 18px; background: linear-gradient(155deg, var(--p-950) 0%, var(--p-900) 58%, var(--pink-600) 100%); color: #fff; border: none; position: relative; overflow: hidden; }
-    .hero-home h1 { margin: 10px 0 6px; font-size: clamp(24px, 5vw, 34px); letter-spacing: -.02em; }
-    .hero-home p { margin: 0 auto; max-width: 480px; color: rgba(255,255,255,.88); font-size: 14px; line-height: 1.5; }
-    .store-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .dot-open { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
-    .dot-closed { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
-
-    .primary-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
-    .choice-card {
-      background: var(--white); border: 2px solid var(--line); border-radius: 22px;
-      padding: 24px 20px; text-align: left; cursor: pointer;
-      display: flex; flex-direction: column; gap: 10px;
-      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
-      box-shadow: var(--shadow);
-    }
-    .choice-card:hover { transform: translateY(-2px); border-color: var(--p-500); }
-    .choice-card.whats:hover { border-color: #16a34a; }
-    .choice-icon { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 26px; background: var(--lilac-100); color: var(--p-900); }
-    .choice-card.whats .choice-icon { background: #dcfce7; color: #15803d; }
-    .choice-card h2 { margin: 0; font-size: 20px; color: var(--p-950); }
-    .choice-card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
-    .choice-cta { margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 14px; color: var(--pink-600); }
-    .choice-card.whats .choice-cta { color: #15803d; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      border-radius: 12px; padding: 11px 16px; font-weight: 700; font-size: 14px;
-      border: 1px solid transparent; cursor: pointer; transition: opacity .15s, transform .1s, background .15s;
-      min-height: 44px;
-    }
-    .btn:active { transform: scale(.98); }
-    .btn:disabled { opacity: .55; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, var(--p-700), var(--pink-500)); color: #fff; box-shadow: 0 6px 16px rgba(109, 40, 217, 0.25); }
-    .btn-soft { background: var(--lilac-100); color: var(--p-900); border-color: var(--lilac-200); }
-    .btn-outline { background: var(--white); color: var(--p-900); border-color: var(--line); }
-    .btn-danger { background: var(--err-bg); color: var(--err); border-color: #fecaca; }
-    .btn-whats { background: #16a34a; color: #fff; }
-    .btn-link { background: none; border: none; color: var(--p-700); font-weight: 700; font-size: 13px; cursor: pointer; padding: 6px 8px; text-decoration: underline; }
-    .btn-sm { padding: 7px 12px; min-height: 36px; font-size: 13px; border-radius: 10px; }
-    .btn-block { width: 100%; }
-
-    .field { margin-bottom: 13px; }
-    .field label { display: block; font-size: 13px; font-weight: 600; color: var(--p-950); margin-bottom: 5px; }
-    .field input, .field select, .field textarea {
-      width: 100%; padding: 11px 13px; border-radius: 12px;
-      border: 1px solid var(--lilac-200); background: #fff; color: var(--ink);
-      font-size: 16px; outline: none; transition: border-color .15s, box-shadow .15s;
-    }
-    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--p-500); box-shadow: 0 0 0 3px rgba(139, 92, 246, .18); }
-    .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-
-    .pw-wrap { position: relative; display: flex; align-items: center; }
-    .pw-wrap input { padding-right: 46px; }
-    .pw-toggle {
-      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-      width: 34px; height: 34px; border-radius: 9px; border: none;
-      background: transparent; color: var(--muted); cursor: pointer;
-      display: grid; place-items: center; padding: 0;
-    }
-    .pw-toggle:hover { background: var(--lilac-100); color: var(--p-900); }
-    .pw-toggle svg { width: 19px; height: 19px; }
-
-    .pw-meter { height: 6px; background: var(--lilac-100); border-radius: 999px; overflow: hidden; margin: 8px 0 6px; }
-    .pw-meter-bar { height: 100%; width: 0%; border-radius: 999px; transition: width .2s ease, background .2s ease; }
-    .pw-checks { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
-    .pw-checks li { display: flex; align-items: center; gap: 6px; }
-    .pw-checks li.ok { color: var(--ok); font-weight: 600; }
-
-    .auth-hero-icon {
-      width: 62px; height: 62px; margin: 0 auto 12px; border-radius: 20px;
-      background: linear-gradient(135deg, var(--lilac-100), var(--pink-100));
-      border: 1px solid var(--lilac-200);
-      display: grid; place-items: center; color: var(--p-900);
-    }
-    .auth-hero-icon svg { width: 30px; height: 30px; }
-    .auth-hero-icon.ok { background: var(--ok-bg); border-color: #bbf7d0; color: var(--ok); }
-    .auth-hero-icon.err { background: var(--err-bg); border-color: #fecaca; color: var(--err); }
-    .email-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 999px; background: var(--lilac-100);
-      color: var(--p-950); font-weight: 700; font-size: 13px;
-      border: 1px solid var(--lilac-200); word-break: break-all; margin: 6px 0 12px;
-    }
-    .spinner {
-      width: 34px; height: 34px; border-radius: 50%; margin: 10px auto 14px;
-      border: 3px solid var(--lilac-200); border-top-color: var(--pink-500);
-      animation: spin .8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .tips-box {
-      background: var(--lilac-50); border: 1px solid var(--line); border-radius: 14px;
-      padding: 12px 14px; font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 14px; text-align: left;
-    }
-    .tips-box strong { color: var(--p-950); }
-    .tips-box ul { margin: 6px 0 0; padding-left: 18px; }
-
-    .view-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-    .view-head h1 { margin: 0; font-size: 22px; color: var(--p-950); }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      white-space: nowrap; border: 1px solid var(--line); background: #fff;
-      color: var(--muted); border-radius: 999px; padding: 8px 15px;
-      font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .tab.active { background: var(--p-900); color: #fff; border-color: var(--p-900); }
-
-    .builder-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    @media (min-width: 780px) { .builder-layout { grid-template-columns: 310px 1fr; align-items: start; } .preview-sticky { position: sticky; top: 82px; } }
-    .bowl-stage { background: radial-gradient(circle at 50% 35%, #fff, var(--lilac-100)); border-radius: 18px; padding: 14px; text-align: center; border: 1px solid var(--line); }
-    .bowl-svg { width: 100%; max-width: 240px; height: auto; margin: 0 auto; }
-    .option-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .option-card {
-      border: 2px solid var(--line); border-radius: 14px; padding: 12px; background: #fff;
-      cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px;
-      transition: border-color .15s, background .15s;
-    }
-    .option-card.selected { border-color: var(--pink-500); background: var(--lilac-50); }
-    .option-card img { width: 100%; height: 92px; object-fit: cover; border-radius: 10px; }
-    .option-title { font-size: 14px; font-weight: 700; color: var(--p-950); }
-    .option-sub { font-size: 12px; color: var(--muted); }
-    .option-price { font-size: 13px; font-weight: 700; color: var(--pink-600); margin-top: auto; }
-    .step-dots { display: flex; gap: 8px; margin-bottom: 14px; }
-    .step-dot { flex: 1; text-align: center; font-size: 12px; font-weight: 700; padding: 8px 6px; border-radius: 10px; background: var(--lilac-100); color: var(--muted); }
-    .step-dot.active { background: var(--p-900); color: #fff; }
-    .step-dot.done { background: var(--pink-100); color: var(--pink-600); }
-
-    .summary-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
-    .summary-line:last-child { border-bottom: none; }
-    .summary-total { font-size: 18px; font-weight: 800; color: var(--p-950); padding-top: 10px; display: flex; justify-content: space-between; }
-
-    .list-item { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; background: #fff; }
-    .list-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
-    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .b-recebido { background: var(--lilac-100); color: var(--p-900); }
-    .b-preparando { background: var(--warn-bg); color: var(--warn); }
-    .b-saiu_entrega { background: #dbeafe; color: #1d4ed8; }
-    .b-concluido { background: var(--ok-bg); color: var(--ok); }
-    .b-cancelado { background: var(--err-bg); color: var(--err); }
-    .b-off { background: #f3f4f6; color: #6b7280; }
-    .item-thumb { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); background: var(--lilac-50); flex-shrink: 0; }
-    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
-    .menu-tile { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fff; text-align: left; cursor: pointer; font-weight: 700; color: var(--p-950); }
-    .menu-tile small { display: block; font-weight: 400; color: var(--muted); margin-top: 4px; font-size: 12px; }
-
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--lilac-100); }
-    .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--p-700); }
-
-    .toast-wrap { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 90; width: min(92vw, 420px); pointer-events: none; display: flex; flex-direction: column; gap: 8px; }
-    .toast { background: var(--p-950); color: #fff; padding: 12px 16px; border-radius: 14px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,0,0,.22); text-align: center; animation: fadeUp .2s ease; }
-
-    footer { padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); text-align: center; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); background: rgba(255,255,255,.7); }
-    .footer-links { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
-    .footer-links button { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; text-decoration: underline; padding: 4px; }
-    .hidden { display: none !important; }
-    .empty { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 14px; }
-    .center { text-align: center; }
-  </style>
+  <title>Açaí da Daniela</title>
+  <meta name="description" content="Monte seu açaí com os acompanhamentos que você preferir e acompanhe seu pedido." />
+  <meta name="theme-color" content="#4C1D95" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/favicon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <button class="brand" data-nav="home" aria-label="Voltar para início">
-        <span class="brand-logo" aria-hidden="true">A</span>
-        <span>
-          <span class="brand-title" id="hdrStoreName">Açaí da Daniela</span>
-          <span class="brand-sub" id="hdrStoreCity">Itaqui, Paraná</span>
-        </span>
-      </button>
-      <button class="user-chip" data-action="header-account" id="hdrUserBtn" aria-label="Minha conta">
-        <span class="avatar" id="hdrAvatar">?</span>
-        <span id="hdrUserLabel">Entrar</span>
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="ic-bowl" viewBox="0 0 24 24"><path d="M5 12c.8-4.5 5.5-6.8 7-9 1.8 2.8 6.2 4.5 7 9z" fill="#7C3AED" stroke="#2E1065" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15.5" cy="9.5" r="1.7" fill="#BE185D"/><path d="M3.5 12h17c-.5 5.2-3.8 8.5-8.5 8.5S4 17.2 3.5 12z" fill="#F3E8FF" stroke="#4C1D95" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 15.2q4.5 2.4 9 0" fill="none" stroke="#C4B5FD" stroke-width="1.4" stroke-linecap="round"/></symbol>
+      <symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-ingredients" viewBox="0 0 24 24"><circle cx="8.5" cy="14.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="15.5" cy="14.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="ic-cart" viewBox="0 0 24 24"><path d="M3 5h2.8l2.2 10.5h9.8l2.2-7H7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.6" fill="currentColor"/><circle cx="16.8" cy="19" r="1.6" fill="currentColor"/></symbol>
+      <symbol id="ic-orders" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="ic-profile" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1-3.5 3.6-5.2 7-5.2s6 1.7 7 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="ic-admin" viewBox="0 0 24 24"><path d="M12 3l8 3v5.5c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6l8-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 12.2l2.3 2.3 4.3-4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-whatsapp" viewBox="0 0 24 24"><path d="M12 3a9 9 0 00-7.7 13.6L3 21l4.6-1.2A9 9 0 1012 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.1 8.2c.3-.3.7-.3 1 0l.9 1.5c.1.3 0 .6-.2.9l-.5.4c.6 1.1 1.5 2 2.6 2.6l.4-.5c.2-.2.6-.3.9-.2l1.5.9c.3.2.4.6.1 1l-.7.7c-.6.6-1.6.7-2.4.4-2.6-1.1-4.6-3.1-5.7-5.7-.3-.8-.2-1.8.4-2.4l.7-.6z" fill="currentColor"/></symbol>
+      <symbol id="ic-address" viewBox="0 0 24 24"><path d="M12 3a6.5 6.5 0 00-6.5 6.5c0 5 6.5 11.5 6.5 11.5s6.5-6.5 6.5-11.5A6.5 6.5 0 0012 3z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.5" r="2.3" fill="currentColor"/></symbol>
+      <symbol id="ic-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="ic-logout" viewBox="0 0 24 24"><path d="M10 4H5.5A1.5 1.5 0 004 5.5v13A1.5 1.5 0 005.5 20H10M9 12h11m0 0l-3.5-3.5M20 12l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ECFDF5" stroke="#15803D" stroke-width="1.8"/><path d="M8 12.4l2.7 2.8 5.5-6" fill="none" stroke="#15803D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-check-plain" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 015.5 7H8l1.6-2h4.8L16 7h2.5A1.5 1.5 0 0120 8.5v9A1.5 1.5 0 0118.5 19h-13A1.5 1.5 0 014 17.5v-9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="ic-gallery" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="9.2" r="1.5" fill="currentColor"/><path d="M4.5 17l4.8-4.5 3.2 3 3.2-3.5 4.2 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 4h5M6.5 7l.9 12a1.5 1.5 0 001.5 1.4h6.2a1.5 1.5 0 001.5-1.4L17.5 7M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-edit" viewBox="0 0 24 24"><path d="M4.5 19.5l4-.8L19 8.2a1.8 1.8 0 000-2.5l-.7-.7a1.8 1.8 0 00-2.5 0L5.3 15.5l-.8 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="ic-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="ic-truck" viewBox="0 0 24 24"><path d="M3 6.5h11v10H3zM14 10h4l3 3.2v3.3h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.2" cy="17.8" r="1.7" fill="#FFFFFF" stroke="currentColor" stroke-width="1.7"/><circle cx="17.5" cy="17.8" r="1.7" fill="#FFFFFF" stroke="currentColor" stroke-width="1.7"/></symbol>
+      <symbol id="ic-store" viewBox="0 0 24 24"><path d="M4 9l1.4-4.5h13.2L20 9M5 9v10h14V9M9.5 19v-5.5h5V19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5l3.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="ic-pix" viewBox="0 0 24 24"><path d="M12 3.5l8.5 8.5-8.5 8.5L3.5 12 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="ic-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M7 14.5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="ic-cash" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M4.5 19h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.6 15.6L20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="ic-users" viewBox="0 0 24 24"><circle cx="9.2" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.8-3 2.8-4.5 5.7-4.5s4.9 1.5 5.7 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.5" cy="9.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 14.8c2 .2 3.6 1.5 4.3 3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="ic-box" viewBox="0 0 24 24"><path d="M12 3l8 4.2v9.6L12 21l-8-4.2V7.2L12 3zM4 7.2L12 11.5l8-4.3M12 11.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-ruler" viewBox="0 0 24 24"><path d="M4.5 14.5l10-10 5 5-10 10zM9.5 9.5l1.8 1.8M12 7l1.5 1.5M7 12l1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-ing-morango" viewBox="0 0 32 32"><path d="M16 10c5.5 0 8.5 3.6 7.4 9.5C22.4 24.4 18.8 27 16 27s-6.4-2.6-7.4-7.5C7.5 13.6 10.5 10 16 10z" fill="#EF4444" stroke="#991B1B" stroke-width="1.6"/><path d="M16 10c-2-3-5-3.8-6-2.5 2 1 3.8 2 4.5 3.2 1-2.2 2-2.2 3 0 .7-1.2 2.5-2.2 4.5-3.2-1-1.3-4-.5-6 2.5z" fill="#22C55E"/><circle cx="13.5" cy="16" r="1" fill="#FEF08A"/><circle cx="18.5" cy="16" r="1" fill="#FEF08A"/><circle cx="16" cy="20.5" r="1" fill="#FEF08A"/></symbol>
+      <symbol id="ic-ing-banana" viewBox="0 0 32 32"><circle cx="12.5" cy="18.5" r="6.5" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.7"/><circle cx="20" cy="13.5" r="6.5" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.7"/><circle cx="12.5" cy="18.5" r="1.4" fill="#CA8A04" opacity="0.45"/><circle cx="20" cy="13.5" r="1.4" fill="#CA8A04" opacity="0.45"/></symbol>
+      <symbol id="ic-ing-granola" viewBox="0 0 32 32"><rect x="6" y="13" width="8" height="5" rx="2.5" transform="rotate(-18 10 15.5)" fill="#B45309"/><rect x="15" y="9" width="9" height="5" rx="2.5" transform="rotate(14 19.5 11.5)" fill="#D97706"/><rect x="12" y="18" width="9" height="5.5" rx="2.5" transform="rotate(-8 16.5 20.5)" fill="#92400E"/><circle cx="23" cy="20" r="2.6" fill="#F59E0B"/><circle cx="9.5" cy="22" r="2.2" fill="#D97706"/></symbol>
+      <symbol id="ic-ing-pacoca" viewBox="0 0 32 32"><rect x="9" y="11" width="14" height="10" rx="3" fill="#D6A56E" stroke="#92400E" stroke-width="1.6"/><circle cx="12.5" cy="23.5" r="1.6" fill="#B47B44"/><circle cx="16.5" cy="24.5" r="1.8" fill="#D6A56E"/><circle cx="21" cy="23" r="1.5" fill="#B47B44"/></symbol>
+      <symbol id="ic-ing-leite-condensado" viewBox="0 0 32 32"><path d="M16 5c4.8 6.5 8 10.6 8 14.5a8 8 0 11-16 0C8 15.6 11.2 11.5 16 5z" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.7"/><path d="M12.5 19.5a3.5 3.5 0 003.5 3.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="ic-ing-leite-po" viewBox="0 0 32 32"><path d="M6 23c2-7 6-11 10-11s8 4 10 11z" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11" cy="9" r="1.6" fill="#F3E8FF" stroke="#8B5CF6" stroke-width="1"/><circle cx="17" cy="7" r="1.4" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1"/><circle cx="22" cy="10" r="1.6" fill="#F3E8FF" stroke="#8B5CF6" stroke-width="1"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header">
+    <a href="#inicio" class="brand" aria-label="Açaí da Daniela">
+      <img src="assets/logo.svg" alt="Açaí da Daniela" class="brand-logo-img" width="148" height="35" />
+    </a>
+    <nav class="desktop-nav" aria-label="Menu principal">
+      <a href="#inicio" data-nav="inicio">Início</a>
+      <a href="#montar" data-nav="montar">Montar</a>
+      <a href="#pedidos" data-nav="pedidos">Pedidos</a>
+      <a href="#perfil" data-nav="perfil">Perfil</a>
+      <a href="#admin" data-nav="admin" id="navAdminDesktop" hidden>Admin</a>
+    </nav>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="btnCartHeader" aria-label="Abrir carrinho">
+        <svg class="ico" aria-hidden="true"><use href="#ic-cart"/></svg>
+        <span class="badge-count" id="cartBadge" hidden>0</span>
       </button>
     </div>
   </header>
 
-  <main class="container">
-    <!-- HOME -->
-    <section id="view-home" class="view active">
-      <div id="guestBanner" class="guest-bar">
-        <p>Entre na sua conta para salvar endereços e acompanhar seus pedidos.</p>
-        <div class="guest-actions">
-          <button class="btn btn-primary btn-sm" data-nav="auth" data-auth-mode="login">Entrar</button>
-          <button class="btn btn-soft btn-sm" data-nav="auth" data-auth-mode="register">Registrar</button>
-          <button class="btn btn-outline btn-sm" data-action="guest-continue">Continuar como visitante</button>
+  <div class="container">
+    <div id="configNotice" class="notice error" hidden>
+      Configuração do Firebase pendente em <strong>firebase-config.js</strong>.
+    </div>
+  </div>
+
+  <main class="container" id="appMain">
+    <section id="view-home" class="view">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="store-meta-row">
+            <span class="status-pill" id="storeStatusPill" hidden></span>
+            <span class="meta-chip" id="storeEtaChip" hidden></span>
+          </div>
+          <h1>Açaí do seu jeito</h1>
+          <p>Escolha o tamanho e os acompanhamentos para montar seu pedido.</p>
+          <div class="hero-actions">
+            <a href="#montar" class="btn btn-primary">
+              <svg class="ico" aria-hidden="true"><use href="#ic-bowl"/></svg>
+              <span>Montar pedido</span>
+            </a>
+            <a id="heroWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp" hidden>
+              <svg class="ico" aria-hidden="true"><use href="#ic-whatsapp"/></svg>
+              <span>Pedir no WhatsApp</span>
+            </a>
+          </div>
+        </div>
+        <div class="hero-media media-box">
+          <img src="assets/tigela-hero-acai.webp" alt="Tigela de açaí com frutas e acompanhamentos" class="hero-photo" width="960" height="720" loading="eager" decoding="async" data-fallback-icon="ic-bowl" />
         </div>
       </div>
 
-      <div class="card hero-home">
-        <div class="store-pill" id="homeStatusPill">
-          <span class="dot-open" id="homeStatusDot"></span>
-          <span id="homeStatusText">Atendimento online</span>
+      <section class="section" id="homeSizesSection" hidden>
+        <div class="section-head">
+          <h2>Tamanhos</h2>
+          <a href="#montar" class="text-link">Montar agora</a>
         </div>
-        <h1 id="homeStoreName">Açaí da Daniela</h1>
-        <p id="homeWelcome">Monte seu açaí do seu jeito ou fale diretamente pelo WhatsApp. Feito na hora em Itaqui, Paraná.</p>
-        <div id="homeBowlArt" style="max-width:170px;margin:16px auto 0;"></div>
-      </div>
+        <div class="cards-grid" id="homeSizesGrid"></div>
+      </section>
 
-      <div class="primary-choices">
-        <button class="choice-card" data-nav="builder">
-          <div class="choice-icon" aria-hidden="true">🥣</div>
-          <h2>Montar meu açaí pelo site</h2>
-          <p>Escolha o tamanho, os acompanhamentos e adicionais disponíveis, veja o valor e envie seu pedido.</p>
-          <span class="choice-cta">Começar montagem →</span>
-        </button>
-
-        <button class="choice-card whats" data-action="open-whatsapp">
-          <div class="choice-icon" aria-hidden="true">💬</div>
-          <h2>Pedir pelo WhatsApp</h2>
-          <p>Prefere atendimento direto? Fale agora com a loja para tirar dúvidas e fazer seu pedido.</p>
-          <span class="choice-cta">Abrir WhatsApp →</span>
-        </button>
-      </div>
-
-      <div id="homeStoreInfo" class="card hidden" style="margin-top:16px;font-size:13px;color:var(--muted);"></div>
+      <section class="section" id="homeProductsSection" hidden>
+        <div class="section-head">
+          <h2>Produtos</h2>
+        </div>
+        <div class="cards-grid" id="homeProductsGrid"></div>
+      </section>
     </section>
 
-    <!-- BUILDER -->
-    <section id="view-builder" class="view">
-      <div class="view-head">
-        <h1>Montar meu açaí</h1>
-        <button class="btn btn-outline btn-sm" data-nav="home">← Início</button>
+    <section id="view-builder" class="view" hidden>
+      <div class="page-head">
+        <h1>Montar açaí</h1>
+        <p id="builderSubtitle">Escolha o tamanho e depois os acompanhamentos.</p>
       </div>
-
-      <div class="step-dots">
-        <div class="step-dot active" id="stepDot1">1. Tamanho</div>
-        <div class="step-dot" id="stepDot2">2. Ingredientes</div>
-        <div class="step-dot" id="stepDot3">3. Finalizar</div>
+      <div id="builderEmpty" class="card empty-state" hidden>
+        <p>O cardápio ainda está sendo atualizado.</p>
       </div>
-
-      <div id="builderAlert"></div>
-
-      <div class="builder-layout">
-        <aside class="preview-sticky card">
-          <div class="bowl-stage">
-            <div id="builderBowlPreview" class="bowl-svg"></div>
-            <div id="previewSizeName" style="font-weight:800;color:var(--p-950);margin-top:8px;">Escolha um tamanho</div>
-            <div id="previewCount" style="font-size:12px;color:var(--muted);">0 acompanhamentos selecionados</div>
-          </div>
-          <div id="previewSummary" style="margin-top:12px;"></div>
-        </aside>
-
-        <div>
-          <div id="builderStep1" class="card">
-            <h2 style="margin:0 0 12px;font-size:18px;color:var(--p-950);">Escolha o tamanho</h2>
-            <div id="sizesList" class="option-grid"></div>
-            <div class="actions-row" style="margin-top:16px;">
-              <button class="btn btn-primary btn-block" data-action="builder-step" data-step="2">Próximo: Ingredientes →</button>
-            </div>
-          </div>
-
-          <div id="builderStep2" class="card hidden">
-            <div class="list-row" style="margin-bottom:10px;">
-              <h2 style="margin:0;font-size:18px;color:var(--p-950);">Escolha os ingredientes</h2>
-              <span class="badge b-recebido" id="freeToppingsInfo"></span>
-            </div>
-            <div id="ingredientsList"></div>
-            <div class="actions-row" style="margin-top:16px;">
-              <button class="btn btn-outline" data-action="builder-step" data-step="1">← Tamanho</button>
-              <button class="btn btn-primary" style="flex:1;" data-action="builder-step" data-step="3">Revisar pedido →</button>
-            </div>
-          </div>
-
-          <div id="builderStep3" class="card hidden">
-            <h2 style="margin:0 0 12px;font-size:18px;color:var(--p-950);">Finalizar pedido</h2>
-            <div id="checkoutAuthPrompt"></div>
-
-            <form id="checkoutForm">
-              <div class="field">
-                <label>Como deseja receber?</label>
-                <div class="field-row">
-                  <button type="button" class="btn btn-primary" id="btnFulfillEntrega" data-action="set-fulfillment" data-val="entrega">Entrega</button>
-                  <button type="button" class="btn btn-outline" id="btnFulfillRetirada" data-action="set-fulfillment" data-val="retirada">Retirada na loja</button>
-                </div>
-              </div>
-
-              <div class="field-row">
-                <div class="field">
-                  <label for="coName">Seu nome *</label>
-                  <input id="coName" required maxlength="80" placeholder="Nome completo" />
-                </div>
-                <div class="field">
-                  <label for="coPhone">Telefone / WhatsApp *</label>
-                  <input id="coPhone" required maxlength="25" inputmode="tel" placeholder="(44) 99999-9999" />
-                </div>
-              </div>
-
-              <div id="deliveryAddressBlock">
-                <div id="savedAddrSelectWrap" class="field hidden">
-                  <label for="coSavedAddr">Usar endereço salvo</label>
-                  <select id="coSavedAddr"></select>
-                </div>
-                <div class="field-row">
-                  <div class="field">
-                    <label for="coStreet">Rua *</label>
-                    <input id="coStreet" maxlength="120" placeholder="Ex.: Rua das Flores" />
-                  </div>
-                  <div class="field">
-                    <label for="coNumber">Número *</label>
-                    <input id="coNumber" maxlength="20" placeholder="Ex.: 123" />
-                  </div>
-                </div>
-                <div class="field-row">
-                  <div class="field">
-                    <label for="coNeighborhood">Bairro *</label>
-                    <input id="coNeighborhood" maxlength="80" placeholder="Seu bairro" />
-                  </div>
-                  <div class="field">
-                    <label for="coRef">Complemento / referência</label>
-                    <input id="coRef" maxlength="120" placeholder="Casa, ap., ponto próximo" />
-                  </div>
-                </div>
-              </div>
-
-              <div class="field-row">
-                <div class="field">
-                  <label for="coPayment">Forma de pagamento *</label>
-                  <select id="coPayment" required>
-                    <option value="">Selecione...</option>
-                    <option value="Pix">Pix</option>
-                    <option value="Dinheiro">Dinheiro</option>
-                    <option value="Cartão de débito">Cartão de débito</option>
-                    <option value="Cartão de crédito">Cartão de crédito</option>
-                  </select>
-                </div>
-                <div class="field hidden" id="changeWrap">
-                  <label for="coChange">Troco para quanto?</label>
-                  <input id="coChange" maxlength="30" placeholder="Ex.: R$ 50,00" />
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="coNotes">Observações (opcional)</label>
-                <textarea id="coNotes" rows="2" maxlength="250" placeholder="Ex.: sem guardanapo, leite condensado por cima..."></textarea>
-              </div>
-
-              <div id="checkoutTotals" class="card" style="background:var(--lilac-50);box-shadow:none;"></div>
-
-              <div class="actions-row">
-                <button type="button" class="btn btn-outline" data-action="builder-step" data-step="2">← Ingredientes</button>
-                <button type="submit" id="btnSubmitOrder" class="btn btn-primary" style="flex:1;">Confirmar pedido</button>
-              </div>
-            </form>
-          </div>
-
-          <div id="builderDone" class="card hidden center">
-            <div style="font-size:44px;">💜</div>
-            <h2 style="margin:6px 0;color:var(--p-950);">Pedido registrado!</h2>
-            <p style="color:var(--muted);font-size:14px;margin:0 0 14px;">Seu pedido já foi enviado para a loja.</p>
-            <div id="doneOrderDetails" style="text-align:left;background:var(--lilac-50);padding:14px;border-radius:14px;margin-bottom:14px;font-size:14px;"></div>
-            <div class="actions-row" style="justify-content:center;">
-              <button class="btn btn-whats hidden" id="btnDoneWhats">Enviar resumo no WhatsApp</button>
-              <button class="btn btn-soft" data-nav="my-orders">Meus pedidos</button>
-              <button class="btn btn-outline" data-action="reset-builder">Montar outro</button>
-            </div>
-          </div>
+      <div id="builderContent">
+        <div class="section">
+          <div class="section-head"><h2>1. Tamanho</h2></div>
+          <div class="option-grid" id="builderSizesGrid"></div>
         </div>
-      </div>
-    </section>
-
-    <!-- AUTH -->
-    <section id="view-auth" class="view">
-      <div class="view-head">
-        <h1>Minha conta</h1>
-        <button class="btn btn-outline btn-sm" data-nav="home">← Início</button>
-      </div>
-      <div class="card" style="max-width:460px;margin:0 auto;">
-        <div class="tabs" style="justify-content:center;">
-          <button class="tab active" id="authTabLogin" data-action="auth-tab" data-mode="login">Entrar</button>
-          <button class="tab" id="authTabRegister" data-action="auth-tab" data-mode="register">Criar conta</button>
+        <div class="section" id="builderIngredientsWrap">
+          <div class="section-head">
+            <h2>2. Acompanhamentos e adicionais</h2>
+            <span class="meta-chip" id="builderQuotaChip" hidden></span>
+          </div>
+          <div id="builderIngredientsGroups"></div>
         </div>
-        <div id="authAlert"></div>
-
-        <form id="loginForm">
-          <div class="field">
-            <label for="loginEmail">E-mail</label>
-            <input id="loginEmail" type="email" autocomplete="email" required placeholder="seu@gmail.com" />
-          </div>
-          <div class="field">
-            <label for="loginPass">Senha</label>
-            <div class="pw-wrap">
-              <input id="loginPass" type="password" autocomplete="current-password" required placeholder="Sua senha" />
-              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="loginPass" aria-label="Mostrar ou ocultar senha"></button>
-            </div>
-          </div>
-          <button class="btn btn-primary btn-block" id="btnLoginSubmit" type="submit">Entrar</button>
-          <div class="center" style="margin-top:12px;">
-            <button type="button" class="btn-link" data-action="open-forgot" data-from="auth">Esqueci minha senha</button>
-          </div>
-        </form>
-
-        <form id="registerForm" class="hidden">
-          <div class="field">
-            <label for="regName">Nome completo</label>
-            <input id="regName" required maxlength="80" autocomplete="name" placeholder="Seu nome" />
-          </div>
-          <div class="field">
-            <label for="regPhone">Telefone / WhatsApp</label>
-            <input id="regPhone" maxlength="25" inputmode="tel" placeholder="(44) 99999-9999" />
-          </div>
-          <div class="field">
-            <label for="regEmail">E-mail</label>
-            <input id="regEmail" type="email" autocomplete="email" required placeholder="seu@gmail.com" />
-          </div>
-          <div class="field">
-            <label for="regPass">Crie uma senha (mín. 6 caracteres)</label>
-            <div class="pw-wrap">
-              <input id="regPass" type="password" minlength="6" autocomplete="new-password" required placeholder="Mínimo 6 caracteres" />
-              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="regPass" aria-label="Mostrar ou ocultar senha"></button>
-            </div>
-          </div>
-          <button class="btn btn-primary btn-block" id="btnRegSubmit" type="submit">Criar minha conta</button>
-        </form>
-
-        <hr style="border:none;border-top:1px solid var(--line);margin:18px 0;" />
-        <button class="btn btn-outline btn-block" data-action="guest-continue">Continuar como visitante</button>
-      </div>
-    </section>
-
-    <!-- FORGOT PASSWORD -->
-    <section id="view-forgot-password" class="view">
-      <div class="view-head">
-        <h1>Recuperar senha</h1>
-        <button class="btn btn-outline btn-sm" id="btnForgotBack" data-action="forgot-back">← Voltar ao login</button>
-      </div>
-      <div class="card" style="max-width:460px;margin:0 auto;">
-        <div class="center">
-          <div class="auth-hero-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="5" width="18" height="14" rx="2"/>
-              <path d="M3 7l9 6 9-6"/>
-            </svg>
-          </div>
-          <h2 style="margin:0 0 6px;font-size:20px;color:var(--p-950);">Esqueceu sua senha?</h2>
-          <p style="margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.45;">
-            Digite o e-mail cadastrado na sua conta (como seu Gmail). Vamos enviar um link seguro para você criar uma nova senha.
-          </p>
-        </div>
-
-        <div id="forgotAlert"></div>
-
-        <form id="forgotForm">
-          <div class="field">
-            <label for="forgotEmail">E-mail cadastrado</label>
-            <input id="forgotEmail" type="email" autocomplete="email" required placeholder="exemplo@gmail.com" />
-          </div>
-          <button class="btn btn-primary btn-block" id="btnForgotSubmit" type="submit">Enviar link de recuperação</button>
-        </form>
-
-        <div id="forgotSentPanel" class="hidden center" style="margin-top:14px;">
-          <div class="email-pill" id="forgotSentEmail"></div>
-          <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">
-            Abra seu e-mail e clique no link enviado para cadastrar sua nova senha.
-          </p>
-          <div class="actions-row" style="justify-content:center;">
-            <button type="button" class="btn btn-soft btn-sm" id="btnForgotResend" data-action="forgot-resend" disabled>Reenviar link</button>
-            <button type="button" class="btn btn-outline btn-sm" data-action="forgot-back">Voltar ao login</button>
-          </div>
-        </div>
-
-        <div class="tips-box">
-          <strong>Não encontrou o e-mail no Gmail?</strong>
-          <ul>
-            <li>Aguarde até 2 minutos e atualize sua caixa de entrada.</li>
-            <li>Verifique as pastas <strong>Spam</strong>, <strong>Lixo Eletrônico</strong> e a aba <strong>Promoções</strong>.</li>
-            <li>Confirme se o endereço foi digitado exatamente como no cadastro.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- RESET PASSWORD (TELA EXCLUSIVA VIA LINK DO FIREBASE) -->
-    <section id="view-reset-password" class="view">
-      <div class="view-head">
-        <h1>Redefinir senha</h1>
-        <button class="btn btn-outline btn-sm" data-nav="home">← Início</button>
-      </div>
-      <div class="card" style="max-width:460px;margin:0 auto;">
-        <div id="resetLoadingState" class="center">
-          <div class="spinner" aria-hidden="true"></div>
-          <h2 style="margin:0 0 6px;font-size:18px;color:var(--p-950);">Validando link de recuperação...</h2>
-          <p style="margin:0;font-size:13px;color:var(--muted);">Aguarde um instante enquanto confirmamos a segurança do seu link.</p>
-        </div>
-
-        <div id="resetInvalidState" class="hidden center">
-          <div class="auth-hero-icon err" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9"/>
-              <path d="M12 8v5M12 16h.01"/>
-            </svg>
-          </div>
-          <h2 style="margin:0 0 6px;font-size:19px;color:var(--p-950);">Link inválido ou expirado</h2>
-          <p id="resetInvalidMsg" style="margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.45;">
-            Este link de redefinição já foi usado, está incompleto ou expirou. Solicite um novo link para continuar.
-          </p>
-          <div class="actions-row" style="justify-content:center;">
-            <button type="button" class="btn btn-primary" data-action="open-forgot" data-from="auth">Solicitar novo link</button>
-            <button type="button" class="btn btn-outline" data-nav="auth" data-auth-mode="login">Ir para o login</button>
-          </div>
-        </div>
-
-        <div id="resetFormState" class="hidden">
-          <div class="center">
-            <div class="auth-hero-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="11" width="16" height="9" rx="2"/>
-                <path d="M8 11V7a4 4 0 018 0v4"/>
-              </svg>
-            </div>
-            <h2 style="margin:0 0 4px;font-size:20px;color:var(--p-950);">Crie sua nova senha</h2>
-            <p style="margin:0;font-size:13px;color:var(--muted);">Conta verificada:</p>
-            <div class="email-pill" id="resetVerifiedEmail"></div>
-          </div>
-
-          <div id="resetAlert"></div>
-
-          <form id="resetPasswordForm">
-            <div class="field">
-              <label for="rpNew">Nova senha</label>
-              <div class="pw-wrap">
-                <input id="rpNew" type="password" minlength="6" autocomplete="new-password" required placeholder="Digite a nova senha" />
-                <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="rpNew" aria-label="Mostrar ou ocultar nova senha"></button>
-              </div>
-              <div class="pw-meter" aria-hidden="true"><div class="pw-meter-bar" id="rpStrengthBar"></div></div>
-              <div class="hint" id="rpStrengthText">Use letras e números para deixar sua senha mais forte.</div>
-            </div>
-
-            <div class="field">
-              <label for="rpConfirm">Confirmar nova senha</label>
-              <div class="pw-wrap">
-                <input id="rpConfirm" type="password" minlength="6" autocomplete="new-password" required placeholder="Repita a nova senha" />
-                <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="rpConfirm" aria-label="Mostrar ou ocultar confirmação"></button>
-              </div>
-            </div>
-
-            <ul class="pw-checks" id="rpChecks">
-              <li id="chkLen">○ Pelo menos 6 caracteres</li>
-              <li id="chkStrong">○ Recomendado: 8+ caracteres com número ou símbolo</li>
-              <li id="chkMatch">○ As duas senhas conferem</li>
-            </ul>
-
-            <button class="btn btn-primary btn-block" id="btnResetSubmit" type="submit" style="margin-top:14px;">Salvar nova senha</button>
-          </form>
-        </div>
-
-        <div id="resetSuccessState" class="hidden center">
-          <div class="auth-hero-icon ok" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 13l4 4L19 7"/>
-            </svg>
-          </div>
-          <h2 style="margin:0 0 6px;font-size:20px;color:var(--p-950);">Senha redefinida com sucesso!</h2>
-          <p style="margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.45;">
-            Agora você já pode entrar na sua conta usando a nova senha cadastrada.
-          </p>
-          <div class="actions-row" style="justify-content:center;">
-            <button type="button" class="btn btn-primary" data-action="after-reset-login" data-dest="auth">Entrar na minha conta</button>
-            <button type="button" class="btn btn-outline" data-action="after-reset-login" data-dest="admin-login">Entrar no painel adm</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PROFILE -->
-    <section id="view-profile" class="view">
-      <div class="view-head">
-        <h1>Perfil</h1>
-        <button class="btn btn-outline btn-sm" data-nav="home">← Início</button>
-      </div>
-      <div class="card">
-        <div id="profileAlert"></div>
-        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
-          <div class="avatar avatar-lg" id="profAvatar">?</div>
-          <div>
-            <div style="font-size:18px;font-weight:800;color:var(--p-950);" id="profNameTitle">Cliente</div>
-            <div style="font-size:13px;color:var(--muted);" id="profEmailTitle"></div>
-            <label class="btn btn-soft btn-sm" style="margin-top:8px;cursor:pointer;">
-              Trocar foto
-              <input type="file" id="profPhotoInput" accept="image/*" class="hidden" />
+        <div class="section">
+          <div class="card form-stack">
+            <label class="field">
+              <span>Observação (opcional)</span>
+              <textarea id="builderNote" rows="2" maxlength="200" placeholder="Ex.: pouco leite condensado, separar granola"></textarea>
             </label>
+            <div class="builder-footer-row">
+              <div class="qty-stepper" aria-label="Quantidade">
+                <button type="button" class="qty-btn" id="builderQtyMinus" aria-label="Diminuir quantidade">
+                  <svg class="ico" aria-hidden="true"><use href="#ic-minus"/></svg>
+                </button>
+                <span id="builderQtyValue" class="num">1</span>
+                <button type="button" class="qty-btn" id="builderQtyPlus" aria-label="Aumentar quantidade">
+                  <svg class="ico" aria-hidden="true"><use href="#ic-plus"/></svg>
+                </button>
+              </div>
+              <button type="button" class="btn btn-primary btn-grow" id="builderAddCartBtn">
+                <span>Adicionar</span>
+                <span id="builderTotalLabel" class="btn-price">R$ 0,00</span>
+              </button>
+            </div>
           </div>
         </div>
-        <form id="profileForm">
-          <div class="field-row">
-            <div class="field">
-              <label for="profName">Nome</label>
-              <input id="profName" required maxlength="80" />
-            </div>
-            <div class="field">
-              <label for="profPhone">Telefone / WhatsApp</label>
-              <input id="profPhone" maxlength="25" inputmode="tel" />
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary">Salvar perfil</button>
-        </form>
-      </div>
-
-      <div class="menu-grid">
-        <button class="menu-tile" data-nav="addresses">Endereços<small>Gerenciar locais de entrega</small></button>
-        <button class="menu-tile" data-nav="my-orders">Meus pedidos<small>Acompanhe em tempo real</small></button>
-        <button class="menu-tile" data-nav="settings">Configurações<small>Senha e conta</small></button>
-        <button class="menu-tile hidden" id="profAdminTile" data-nav="admin">Painel da loja<small>Área administrativa</small></button>
-        <button class="menu-tile" data-action="logout" style="color:var(--err);">Sair da conta<small>Encerrar sessão</small></button>
       </div>
     </section>
 
-    <!-- ADDRESSES -->
-    <section id="view-addresses" class="view">
-      <div class="view-head">
-        <h1>Meus endereços</h1>
-        <button class="btn btn-outline btn-sm" data-nav="profile">← Perfil</button>
+    <section id="view-cart" class="view" hidden>
+      <div class="page-head">
+        <h1>Carrinho</h1>
+        <p>Confira os itens e finalize seu pedido.</p>
       </div>
-      <div class="card">
-        <div id="addrAlert"></div>
-        <form id="addressForm">
-          <input type="hidden" id="addrEditId" />
-          <div class="field-row">
-            <div class="field"><label for="addrLabel">Identificação *</label><input id="addrLabel" required maxlength="40" placeholder="Casa, Trabalho..." /></div>
-            <div class="field"><label for="addrNeighborhood">Bairro *</label><input id="addrNeighborhood" required maxlength="80" /></div>
-          </div>
-          <div class="field-row">
-            <div class="field"><label for="addrStreet">Rua *</label><input id="addrStreet" required maxlength="120" /></div>
-            <div class="field"><label for="addrNumber">Número *</label><input id="addrNumber" required maxlength="20" /></div>
-          </div>
-          <div class="field-row">
-            <div class="field"><label for="addrCity">Cidade *</label><input id="addrCity" required maxlength="80" value="Itaqui - PR" /></div>
-            <div class="field"><label for="addrRef">Complemento / referência</label><input id="addrRef" maxlength="120" /></div>
-          </div>
-          <div class="actions-row">
-            <button class="btn btn-primary" type="submit" id="btnSaveAddr">Salvar endereço</button>
-            <button class="btn btn-outline hidden" type="button" id="btnCancelAddrEdit" data-action="cancel-addr">Cancelar edição</button>
-          </div>
-        </form>
+      <div id="cartEmpty" class="card empty-state">
+        <svg class="ico ico-xl muted-ico" aria-hidden="true"><use href="#ic-cart"/></svg>
+        <p>Seu carrinho está vazio.</p>
+        <a href="#montar" class="btn btn-primary">Montar pedido</a>
       </div>
-      <div id="addressesList"></div>
+      <div id="cartContent" class="checkout-layout" hidden>
+        <div class="form-stack">
+          <div class="card">
+            <div class="section-head">
+              <h2>Itens</h2>
+              <button type="button" class="text-link danger-text" id="clearCartBtn">Limpar</button>
+            </div>
+            <div id="cartItemsList" class="cart-list"></div>
+          </div>
+          <form id="checkoutForm" class="card form-stack" novalidate>
+            <h2>Dados do pedido</h2>
+            <div id="checkoutClosedNotice" class="notice error" hidden>A loja está fechada no momento.</div>
+            <div id="checkoutGuestBanner" class="notice" hidden>
+              Você pode pedir como visitante ou <button type="button" class="inline-link" id="checkoutLoginBtn">entrar na sua conta</button>.
+            </div>
+            <div class="form-grid">
+              <label class="field">
+                <span>Nome completo</span>
+                <input type="text" id="coName" maxlength="100" autocomplete="name" required />
+              </label>
+              <label class="field">
+                <span>Telefone / WhatsApp</span>
+                <input type="tel" id="coPhone" maxlength="16" autocomplete="tel" placeholder="(00) 00000-0000" required />
+              </label>
+            </div>
+            <div class="field">
+              <span>Recebimento</span>
+              <div class="segmented" role="radiogroup" aria-label="Forma de recebimento">
+                <button type="button" class="seg-btn active" data-fulfillment="entrega" id="fulfillEntregaBtn">
+                  <svg class="ico" aria-hidden="true"><use href="#ic-truck"/></svg><span>Entrega</span>
+                </button>
+                <button type="button" class="seg-btn" data-fulfillment="retirada" id="fulfillRetiradaBtn">
+                  <svg class="ico" aria-hidden="true"><use href="#ic-store"/></svg><span>Retirada</span>
+                </button>
+              </div>
+            </div>
+            <div id="coPickupInfo" class="notice" hidden>Retire seu pedido na loja. <span id="coPickupAddress"></span></div>
+            <div id="coAddressWrap" class="form-stack">
+              <div id="coSavedAddressesWrap" hidden>
+                <label class="field">
+                  <span>Endereços salvos</span>
+                  <select id="coSavedAddressSelect"></select>
+                </label>
+              </div>
+              <div class="form-grid">
+                <label class="field span-2"><span>Rua / Avenida</span><input type="text" id="coStreet" maxlength="120" autocomplete="street-address" /></label>
+                <label class="field"><span>Número</span><input type="text" id="coNumber" maxlength="20" /></label>
+                <label class="field"><span>Bairro</span><input type="text" id="coNeighborhood" maxlength="80" /></label>
+                <label class="field"><span>Complemento (opcional)</span><input type="text" id="coComplement" maxlength="80" /></label>
+                <label class="field"><span>Referência (opcional)</span><input type="text" id="coReference" maxlength="120" /></label>
+              </div>
+              <label class="check-row" id="coSaveAddrWrap" hidden>
+                <input type="checkbox" id="coSaveAddress" />
+                <span>Salvar endereço na minha conta</span>
+              </label>
+            </div>
+            <div class="field">
+              <span>Pagamento na entrega ou retirada</span>
+              <div class="payment-options" id="coPaymentOptions"></div>
+            </div>
+            <label class="field" id="coCashChangeWrap" hidden>
+              <span>Troco para quanto? (opcional)</span>
+              <input type="number" id="coCashChange" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 50,00" />
+            </label>
+            <div class="notice" id="coPixNote" hidden>
+              O pagamento via Pix é conferido diretamente com a loja após o envio do pedido.
+              <div id="coPixKeyText"></div>
+            </div>
+            <label class="field">
+              <span>Observação geral (opcional)</span>
+              <textarea id="coNotes" rows="2" maxlength="300" placeholder="Ex.: interfone, campainha, talher"></textarea>
+            </label>
+            <div class="summary-box">
+              <div class="summary-row"><span>Subtotal</span><span id="coSubtotal" class="num">R$ 0,00</span></div>
+              <div class="summary-row"><span>Entrega</span><span id="coDeliveryFee" class="num">R$ 0,00</span></div>
+              <div class="summary-row total-row"><span>Total</span><span id="coTotal" class="num">R$ 0,00</span></div>
+              <div id="coMinOrderWarn" class="notice error" hidden></div>
+            </div>
+            <div id="checkoutError" class="notice error" hidden></div>
+            <button type="submit" class="btn btn-primary btn-block" id="coSubmitBtn">Confirmar pedido</button>
+          </form>
+        </div>
+      </div>
+      <div id="orderConfirmedCard" class="card confirmed-card" hidden>
+        <svg class="ico ico-xl" aria-hidden="true"><use href="#ic-check"/></svg>
+        <h2>Pedido recebido</h2>
+        <p>Número do pedido: <strong id="confirmedOrderNumber" class="num"></strong></p>
+        <p class="confirmed-total">Total conferido: <strong id="confirmedOrderTotal" class="num"></strong></p>
+        <div class="confirmed-actions">
+          <a id="confirmedWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp" hidden>
+            <svg class="ico" aria-hidden="true"><use href="#ic-whatsapp"/></svg><span>Enviar no WhatsApp</span>
+          </a>
+          <a href="#pedidos" class="btn btn-primary">Acompanhar pedido</a>
+          <a href="#inicio" class="btn btn-secondary">Voltar ao início</a>
+        </div>
+      </div>
     </section>
 
-    <!-- MY ORDERS -->
-    <section id="view-my-orders" class="view">
-      <div class="view-head">
+    <section id="view-orders" class="view" hidden>
+      <div class="page-head">
         <h1>Meus pedidos</h1>
-        <button class="btn btn-outline btn-sm" data-nav="home">← Início</button>
+        <p>Acompanhe o andamento em tempo real.</p>
       </div>
-      <div id="myOrdersList"></div>
+      <div id="ordersList" class="form-stack"></div>
     </section>
 
-    <!-- SETTINGS -->
-    <section id="view-settings" class="view">
-      <div class="view-head">
-        <h1>Configurações da conta</h1>
-        <button class="btn btn-outline btn-sm" data-nav="profile">← Perfil</button>
-      </div>
-      <div class="card" style="max-width:520px;">
-        <h2 style="margin:0 0 12px;font-size:18px;color:var(--p-950);">Alterar senha</h2>
-        <div id="settingsAlert"></div>
-        <form id="changePassForm">
-          <div class="field">
-            <label for="cpCurrent">Senha atual</label>
-            <div class="pw-wrap">
-              <input id="cpCurrent" type="password" autocomplete="current-password" required />
-              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="cpCurrent" aria-label="Mostrar ou ocultar senha"></button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="cpNew">Nova senha (mín. 6 caracteres)</label>
-            <div class="pw-wrap">
-              <input id="cpNew" type="password" minlength="6" autocomplete="new-password" required />
-              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="cpNew" aria-label="Mostrar ou ocultar senha"></button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="cpConfirm">Confirmar nova senha</label>
-            <div class="pw-wrap">
-              <input id="cpConfirm" type="password" minlength="6" autocomplete="new-password" required />
-              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="cpConfirm" aria-label="Mostrar ou ocultar senha"></button>
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary">Atualizar senha</button>
+    <section id="view-profile" class="view" hidden>
+      <div class="page-head"><h1>Perfil</h1></div>
+      <div id="authCard" class="card form-stack">
+        <div class="segmented" role="tablist">
+          <button type="button" class="seg-btn active" id="authTabLogin" role="tab" aria-selected="true">Entrar</button>
+          <button type="button" class="seg-btn" id="authTabSignup" role="tab" aria-selected="false">Criar conta</button>
+        </div>
+        <form id="loginForm" class="form-stack" novalidate>
+          <label class="field"><span>E-mail</span><input type="email" id="loginEmail" autocomplete="email" required /></label>
+          <label class="field"><span>Senha</span><input type="password" id="loginPassword" autocomplete="current-password" required /></label>
+          <div id="loginError" class="notice error" hidden></div>
+          <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Entrar</button>
+          <button type="button" class="btn btn-secondary btn-block" id="forgotPasswordBtn">Esqueci minha senha</button>
         </form>
-      </div>
-    </section>
-
-    <!-- ADMIN LOGIN -->
-    <section id="view-admin-login" class="view">
-      <div class="view-head">
-        <h1>Área administrativa</h1>
-        <button class="btn btn-outline btn-sm" data-nav="home">← Início</button>
-      </div>
-      <div class="card" style="max-width:420px;margin:0 auto;">
-        <p style="font-size:13px;color:var(--muted);margin-top:0;line-height:1.45;">
-          Acesso exclusivo para a administração da loja. Contas de clientes comuns não possuem acesso a este painel.
-        </p>
-        <div id="adminLoginAlert"></div>
-        <form id="adminLoginForm">
-          <div class="field">
-            <label for="admEmail">E-mail administrativo</label>
-            <input id="admEmail" type="email" required autocomplete="username" placeholder="daniele123@danieleacai.br" />
-          </div>
-          <div class="field">
-            <label for="admPass">Senha</label>
-            <div class="pw-wrap">
-              <input id="admPass" type="password" required autocomplete="current-password" />
-              <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="admPass" aria-label="Mostrar ou ocultar senha"></button>
-            </div>
-          </div>
-          <button class="btn btn-primary btn-block" id="btnAdmLogin" type="submit">Entrar no painel</button>
-          <div class="center" style="margin-top:12px;">
-            <button type="button" class="btn-link" data-action="open-forgot" data-from="admin-login">Esqueci minha senha</button>
-          </div>
+        <form id="signupForm" class="form-stack" hidden novalidate>
+          <label class="field"><span>Nome completo</span><input type="text" id="signupName" maxlength="100" autocomplete="name" required /></label>
+          <label class="field"><span>Telefone / WhatsApp</span><input type="tel" id="signupPhone" maxlength="16" autocomplete="tel" placeholder="(00) 00000-0000" /></label>
+          <label class="field"><span>E-mail</span><input type="email" id="signupEmail" autocomplete="email" required /></label>
+          <label class="field"><span>Senha (mín. 6 caracteres)</span><input type="password" id="signupPassword" minlength="6" autocomplete="new-password" required /></label>
+          <div id="signupError" class="notice error" hidden></div>
+          <button type="submit" class="btn btn-primary btn-block" id="signupSubmitBtn">Criar conta</button>
         </form>
+        <button type="button" class="text-link center-link" id="continueGuestBtn">Continuar como visitante</button>
+      </div>
+
+      <div id="profileArea" class="form-stack" hidden>
+        <div class="card profile-head-card">
+          <div class="avatar-wrap" id="profileAvatarWrap"><svg class="ico ico-lg" aria-hidden="true"><use href="#ic-profile"/></svg></div>
+          <div class="profile-head-info">
+            <h2 id="profileDisplayName">Cliente</h2>
+            <p id="profileDisplayEmail"></p>
+            <div class="inline-actions">
+              <input type="file" id="profilePhotoGallery" accept="image/jpeg,image/png,image/webp" hidden />
+              <input type="file" id="profilePhotoCamera" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
+              <button type="button" class="btn btn-sm btn-secondary" id="profileGalleryBtn"><svg class="ico" aria-hidden="true"><use href="#ic-gallery"/></svg><span>Galeria</span></button>
+              <button type="button" class="btn btn-sm btn-secondary" id="profileCameraBtn"><svg class="ico" aria-hidden="true"><use href="#ic-camera"/></svg><span>Câmera</span></button>
+              <button type="button" class="btn btn-sm btn-danger" id="profileRemovePhotoBtn" hidden>Remover</button>
+            </div>
+          </div>
+        </div>
+        <div id="profilePhotoPreviewBox" class="card preview-box" hidden>
+          <img id="profilePhotoPreviewImg" alt="Pré-visualização da foto" class="preview-thumb" />
+          <div class="preview-meta">
+            <p id="profilePhotoPreviewInfo"></p>
+            <div class="progress-track" id="profilePhotoProgressWrap" hidden><div class="progress-bar" id="profilePhotoProgressBar"></div></div>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-sm btn-primary" id="profilePhotoConfirmBtn">Confirmar foto</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="profilePhotoCancelBtn">Cancelar</button>
+            </div>
+          </div>
+        </div>
+        <form id="profileForm" class="card form-stack" novalidate>
+          <h3>Meus dados</h3>
+          <div class="form-grid">
+            <label class="field"><span>Nome</span><input type="text" id="profName" maxlength="100" required /></label>
+            <label class="field"><span>Telefone</span><input type="tel" id="profPhone" maxlength="16" placeholder="(00) 00000-0000" /></label>
+          </div>
+          <button type="submit" class="btn btn-primary" id="profSaveBtn">Salvar dados</button>
+        </form>
+        <div class="card form-stack">
+          <div class="section-head">
+            <h3>Endereços salvos</h3>
+            <button type="button" class="btn btn-sm btn-secondary" id="addAddressBtn"><svg class="ico" aria-hidden="true"><use href="#ic-plus"/></svg><span>Novo</span></button>
+          </div>
+          <div id="profileAddressesList" class="form-stack"></div>
+          <form id="addressForm" class="subcard form-stack" hidden novalidate>
+            <input type="hidden" id="addrId" />
+            <div class="form-grid">
+              <label class="field"><span>Identificação (ex.: Casa)</span><input type="text" id="addrLabel" maxlength="40" required /></label>
+              <label class="field"><span>Bairro</span><input type="text" id="addrNeighborhood" maxlength="80" required /></label>
+              <label class="field span-2"><span>Rua / Avenida</span><input type="text" id="addrStreet" maxlength="120" required /></label>
+              <label class="field"><span>Número</span><input type="text" id="addrNumber" maxlength="20" required /></label>
+              <label class="field"><span>Complemento</span><input type="text" id="addrComplement" maxlength="80" /></label>
+              <label class="field span-2"><span>Referência</span><input type="text" id="addrReference" maxlength="120" /></label>
+            </div>
+            <label class="check-row"><input type="checkbox" id="addrDefault" /><span>Usar como endereço padrão</span></label>
+            <div class="inline-actions">
+              <button type="submit" class="btn btn-primary" id="addrSaveBtn">Salvar endereço</button>
+              <button type="button" class="btn btn-secondary" id="addrCancelBtn">Cancelar</button>
+            </div>
+          </form>
+        </div>
+        <div class="menu-grid">
+          <a href="#pedidos" class="menu-tile" id="profileGoOrders"><span class="menu-tile-head"><svg class="ico" aria-hidden="true"><use href="#ic-orders"/></svg>Meus pedidos</span></a>
+          <a href="#admin" class="menu-tile" id="profileGoAdmin" hidden><span class="menu-tile-head"><svg class="ico" aria-hidden="true"><use href="#ic-admin"/></svg>Painel administrativo</span></a>
+          <button type="button" class="menu-tile danger-text" id="logoutBtn"><span class="menu-tile-head"><svg class="ico" aria-hidden="true"><use href="#ic-logout"/></svg>Sair da conta</span></button>
+        </div>
       </div>
     </section>
 
-    <!-- ADMIN PANEL -->
-    <section id="view-admin" class="view">
-      <div class="view-head">
-        <h1>Painel da Daniela</h1>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" data-nav="home">Ver loja</button>
-          <button class="btn btn-danger btn-sm" data-action="logout">Sair</button>
-        </div>
+    <section id="view-admin" class="view" hidden>
+      <div class="page-head"><h1>Painel administrativo</h1></div>
+      <div id="adminDenied" class="card empty-state" hidden>
+        <svg class="ico ico-xl muted-ico" aria-hidden="true"><use href="#ic-admin"/></svg>
+        <p>Área restrita à administração da loja.</p>
+        <a href="#inicio" class="btn btn-primary">Voltar ao início</a>
       </div>
-
-      <div class="tabs">
-        <button class="tab active" data-action="adm-tab" data-tab="orders">Pedidos <span id="admNewCount"></span></button>
-        <button class="tab" data-action="adm-tab" data-tab="ingredients">Ingredientes</button>
-        <button class="tab" data-action="adm-tab" data-tab="sizes">Tamanhos &amp; Preços</button>
-        <button class="tab" data-action="adm-tab" data-tab="store">Loja &amp; Senha</button>
-      </div>
-
-      <div id="admTabOrders">
-        <div class="tabs">
-          <button class="tab active" data-action="ord-filter" data-filter="todos">Todos</button>
-          <button class="tab" data-action="ord-filter" data-filter="recebido">Recebidos</button>
-          <button class="tab" data-action="ord-filter" data-filter="preparando">Preparando</button>
-          <button class="tab" data-action="ord-filter" data-filter="saiu_entrega">Em entrega</button>
-          <button class="tab" data-action="ord-filter" data-filter="concluido">Concluídos</button>
-        </div>
-        <div id="adminOrdersList"></div>
-      </div>
-
-      <div id="admTabIngredients" class="hidden">
-        <div class="card">
-          <h2 style="margin:0 0 12px;font-size:17px;" id="ingFormTitle">Cadastrar ingrediente</h2>
-          <form id="ingForm">
-            <input type="hidden" id="ingId" />
-            <div class="field-row">
-              <div class="field"><label for="ingName">Nome *</label><input id="ingName" required maxlength="60" placeholder="Ex.: Morango, Leite em pó" /></div>
-              <div class="field">
-                <label for="ingCat">Categoria *</label>
-                <select id="ingCat">
-                  <option value="fruta">Fruta</option>
-                  <option value="creme">Creme / Leite</option>
-                  <option value="crocante">Crocante</option>
-                  <option value="cobertura">Cobertura</option>
-                  <option value="outro">Outro</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="ingPrice">Preço adicional (R$)</label>
-                <input id="ingPrice" inputmode="decimal" placeholder="0 = grátis | vazio = consultar" />
-              </div>
-            </div>
-            <div class="field-row">
-              <div class="field"><label for="ingImg">Link da foto (opcional)</label><input id="ingImg" placeholder="https://..." /></div>
-              <div class="field"><label for="ingOrder">Ordem</label><input id="ingOrder" type="number" value="0" /></div>
-            </div>
-            <div class="toggle-row">
-              <label for="ingAvail" style="margin:0;font-weight:600;font-size:14px;">Disponível para os clientes</label>
-              <input id="ingAvail" type="checkbox" checked />
-            </div>
-            <div class="actions-row" style="margin-top:12px;">
-              <button class="btn btn-primary" type="submit">Salvar ingrediente</button>
-              <button class="btn btn-outline hidden" type="button" id="btnCancelIng" data-action="cancel-ing">Cancelar</button>
-            </div>
-          </form>
-        </div>
-        <div id="adminIngList"></div>
-      </div>
-
-      <div id="admTabSizes" class="hidden">
-        <div class="card">
-          <h2 style="margin:0 0 12px;font-size:17px;" id="sizeFormTitle">Cadastrar tamanho</h2>
-          <form id="sizeForm">
-            <input type="hidden" id="sizeId" />
-            <div class="field-row">
-              <div class="field"><label for="sizeName">Nome *</label><input id="sizeName" required maxlength="50" placeholder="Ex.: Copo 500 ml" /></div>
-              <div class="field"><label for="sizeVol">Volume / descrição</label><input id="sizeVol" maxlength="40" placeholder="Ex.: 500 ml" /></div>
-              <div class="field"><label for="sizePrice">Preço (R$)</label><input id="sizePrice" inputmode="decimal" placeholder="Vazio = a consultar" /></div>
-            </div>
-            <div class="field-row">
-              <div class="field"><label for="sizeFree">Acomp. grátis inclusos</label><input id="sizeFree" type="number" min="0" value="0" /></div>
-              <div class="field"><label for="sizeImg">Link da foto (opcional)</label><input id="sizeImg" placeholder="https://..." /></div>
-              <div class="field"><label for="sizeOrder">Ordem</label><input id="sizeOrder" type="number" value="0" /></div>
-            </div>
-            <div class="toggle-row">
-              <label for="sizeAvail" style="margin:0;font-weight:600;font-size:14px;">Disponível para os clientes</label>
-              <input id="sizeAvail" type="checkbox" checked />
-            </div>
-            <div class="actions-row" style="margin-top:12px;">
-              <button class="btn btn-primary" type="submit">Salvar tamanho</button>
-              <button class="btn btn-outline hidden" type="button" id="btnCancelSize" data-action="cancel-size">Cancelar</button>
-            </div>
-          </form>
-        </div>
-        <div id="adminSizeList"></div>
-      </div>
-
-      <div id="admTabStore" class="hidden">
-        <div class="card">
-          <h2 style="margin:0 0 12px;font-size:17px;">Configurações da loja</h2>
-          <div id="storeAlert"></div>
-          <form id="storeForm">
-            <div class="field-row">
-              <div class="field"><label for="stName">Nome da loja</label><input id="stName" required maxlength="60" /></div>
-              <div class="field"><label for="stCity">Cidade / UF</label><input id="stCity" maxlength="60" /></div>
-            </div>
-            <div class="field-row">
-              <div class="field"><label for="stWhatsapp">WhatsApp da loja (somente números com 55)</label><input id="stWhatsapp" inputmode="numeric" maxlength="16" placeholder="Ex.: 5544999999999" /></div>
-              <div class="field"><label for="stFee">Taxa de entrega (R$)</label><input id="stFee" inputmode="decimal" placeholder="Vazio = a consultar" /></div>
-            </div>
-            <div class="field"><label for="stAddress">Endereço para retirada</label><input id="stAddress" maxlength="150" placeholder="Rua, número, bairro" /></div>
-            <div class="field"><label for="stHours">Horário de funcionamento</label><input id="stHours" maxlength="120" placeholder="Ex.: Seg a Dom, 14h às 22h" /></div>
-            <div class="toggle-row">
-              <label for="stAccepting" style="margin:0;font-weight:600;font-size:14px;">Aceitando novos pedidos pelo site</label>
-              <input id="stAccepting" type="checkbox" checked />
-            </div>
-            <div class="actions-row" style="margin-top:12px;">
-              <button class="btn btn-primary" type="submit">Salvar dados da loja</button>
-              <button class="btn btn-soft" type="button" data-action="seed-defaults">Carregar modelos iniciais (sem preços)</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2 style="margin:0 0 12px;font-size:17px;">Alterar senha da administradora</h2>
-          <div id="admPassAlert"></div>
-          <form id="admPassForm">
-            <div class="field">
-              <label for="admCpCurrent">Senha atual</label>
-              <div class="pw-wrap">
-                <input id="admCpCurrent" type="password" autocomplete="current-password" required />
-                <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="admCpCurrent" aria-label="Mostrar ou ocultar senha"></button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="admCpNew">Nova senha (mín. 6 caracteres)</label>
-              <div class="pw-wrap">
-                <input id="admCpNew" type="password" minlength="6" autocomplete="new-password" required />
-                <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="admCpNew" aria-label="Mostrar ou ocultar senha"></button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="admCpConfirm">Confirmar nova senha</label>
-              <div class="pw-wrap">
-                <input id="admCpConfirm" type="password" minlength="6" autocomplete="new-password" required />
-                <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="admCpConfirm" aria-label="Mostrar ou ocultar senha"></button>
-              </div>
-            </div>
-            <button type="submit" class="btn btn-primary">Atualizar senha</button>
-          </form>
-        </div>
-      </div>
+      <div id="adminRoot" hidden></div>
     </section>
   </main>
 
-  <footer>
-    <div><strong id="ftrName">Açaí da Daniela</strong> • <span id="ftrCity">Itaqui, Paraná</span></div>
-    <div class="footer-links">
-      <button data-nav="home">Início</button>
-      <button data-nav="builder">Montar açaí</button>
-      <button data-nav="admin-login" id="ftrAdminBtn">Área administrativa</button>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong id="footerStoreName">Açaí da Daniela</strong>
+        <div id="footerHours"></div>
+        <div id="footerAddress"></div>
+      </div>
+      <div class="footer-links">
+        <a id="footerWhatsapp" href="#" target="_blank" rel="noopener" hidden>WhatsApp</a>
+      </div>
     </div>
   </footer>
 
-  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import {
-      getAuth,
-      onAuthStateChanged,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      signInAnonymously,
-      linkWithCredential,
-      EmailAuthProvider,
-      signOut,
-      updateProfile,
-      updatePassword,
-      reauthenticateWithCredential,
-      sendPasswordResetEmail,
-      verifyPasswordResetCode,
-      confirmPasswordReset
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      addDoc,
-      onSnapshot,
-      query,
-      where,
-      orderBy,
-      runTransaction,
-      serverTimestamp,
-      limit
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAFUCVIIWuQN4ENQIyr2xi0byDBrAfW-fI",
-      authDomain: "acaidadani-a309d.firebaseapp.com",
-      projectId: "acaidadani-a309d",
-      storageBucket: "acaidadani-a309d.firebasestorage.app",
-      messagingSenderId: "268751671169",
-      appId: "1:268751671169:web:7caa4d7a564c848a812280",
-      measurementId: "G-XMJF2E4GBC"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    auth.languageCode = "pt-BR";
-    const db = getFirestore(app);
-
-    const state = {
-      user: null,
-      profile: null,
-      isAdmin: false,
-      authSeq: 0,
-      guestLocal: false,
-      forgotFrom: "auth",
-      forgotCooldownTimer: null,
-      forgotCooldownSecs: 0,
-      resetAction: { oobCode: "", email: "" },
-      store: {
-        name: "Açaí da Daniela",
-        city: "Itaqui, Paraná",
-        whatsapp: "",
-        address: "",
-        hours: "",
-        deliveryFeeCents: null,
-        acceptingOrders: true
-      },
-      sizes: [],
-      ingredients: [],
-      addresses: [],
-      myOrders: [],
-      adminOrders: [],
-      adminOrderFilter: "todos",
-      builder: { step: 1, sizeId: null, ingredientIds: [], fulfillment: "entrega" },
-      isSubmitting: false,
-      unsubs: { user: [], admin: [] }
-    };
-
-    const STATUS_LABELS = {
-      recebido: "Recebido",
-      preparando: "Preparando",
-      saiu_entrega: "Saiu para entrega",
-      concluido: "Concluído",
-      cancelado: "Cancelado"
-    };
-    const CAT_LABELS = {
-      fruta: "Frutas",
-      creme: "Cremes e Leites",
-      crocante: "Crocantes",
-      cobertura: "Coberturas",
-      outro: "Outros"
-    };
-    const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
-    const EYE_OFF_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6 0-10-7-10-7a18.5 18.5 0 014.11-5.05M9.9 4.24A10.4 10.4 0 0112 4c6 0 10 7 10 7a18.5 18.5 0 01-2.16 3.19M1 1l22 22"/></svg>`;
-    const brlFmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-
-    const $ = (id) => document.getElementById(id);
-    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const cleanImg = (u) => {
-      const s = String(u ?? "").trim();
-      if (!s) return "";
-      if (/^https?:\/\//i.test(s) || /^data:image\/(png|jpeg|webp);base64,/i.test(s)) return s;
-      return "";
-    };
-    const formatMoney = (cents) => (typeof cents === "number" && Number.isFinite(cents)) ? brlFmt.format(cents / 100) : "A consultar";
-    const digitsOnly = (s) => String(s ?? "").replace(/\D/g, "");
-    const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email ?? "").trim());
-    const parseMoneyToCents = (raw) => {
-      const s = String(raw ?? "").trim().replace(/\s/g, "").replace(/^R\$/i, "");
-      if (!s) return null;
-      const normalized = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s;
-      const num = Number(normalized);
-      if (!Number.isFinite(num) || num < 0) return undefined;
-      return Math.round(num * 100);
-    };
-    const formatDate = (ts) => {
-      if (!ts || typeof ts.toDate !== "function") return "agora mesmo";
-      return ts.toDate().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-    };
-
-    function toast(msg) {
-      const el = document.createElement("div");
-      el.className = "toast";
-      el.textContent = msg;
-      $("toastWrap").appendChild(el);
-      setTimeout(() => el.remove(), 3600);
-    }
-
-    function showAlert(targetId, msg, type = "err") {
-      const box = $(targetId);
-      if (!box) return;
-      box.innerHTML = msg ? `<div class="alert alert-${type}">${esc(msg)}</div>` : "";
-    }
-
-    function friendlyAuthError(err) {
-      const code = err?.code || "";
-      const map = {
-        "auth/invalid-credential": "E-mail ou senha incorretos.",
-        "auth/wrong-password": "Senha incorreta.",
-        "auth/user-not-found": "Não encontramos nenhuma conta cadastrada com este e-mail.",
-        "auth/email-already-in-use": "Este e-mail já está cadastrado. Tente entrar.",
-        "auth/credential-already-in-use": "Este e-mail já está vinculado a outra conta. Use a aba Entrar.",
-        "auth/invalid-email": "Digite um endereço de e-mail válido.",
-        "auth/missing-email": "Informe seu endereço de e-mail.",
-        "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres.",
-        "auth/too-many-requests": "Muitas tentativas em sequência. Aguarde alguns minutos e tente novamente.",
-        "auth/operation-not-allowed": "Este método de login ainda não foi ativado no Firebase Authentication.",
-        "auth/network-request-failed": "Sem conexão com a internet no momento.",
-        "auth/requires-recent-login": "Por segurança, saia e entre novamente antes de alterar a senha.",
-        "auth/expired-action-code": "Este link de recuperação expirou. Solicite um novo link.",
-        "auth/invalid-action-code": "Este link de recuperação é inválido ou já foi utilizado.",
-        "auth/user-disabled": "Esta conta está desativada. Procure o suporte da loja.",
-        "auth/unauthorized-continue-uri": "Domínio de redirecionamento ainda não autorizado no Firebase Authentication.",
-        "auth/invalid-continue-uri": "Endereço de redirecionamento inválido.",
-        "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "Configuração de acesso inválida. Verifique os dados do aplicativo Web."
-      };
-      return map[code] || "Não foi possível concluir a ação agora. Tente novamente.";
-    }
-
-    function initPasswordToggles() {
-      document.querySelectorAll(".pw-toggle").forEach((btn) => { btn.innerHTML = EYE_OPEN_SVG; });
-    }
-
-    async function verifyIsAdmin(user) {
-      if (!user || user.isAnonymous) return false;
-      try {
-        const snap = await getDoc(doc(db, "admins", user.uid));
-        return snap.exists() && snap.data()?.active === true;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function renderBowlSvg(selectedNames = []) {
-      const lower = selectedNames.map((n) => n.toLowerCase());
-      const has = (k) => lower.some((n) => n.includes(k));
-      const morango = has("morango") ? `
-        <g>
-          <ellipse cx="78" cy="84" rx="13" ry="9" fill="#ef4444" transform="rotate(-18 78 84)"/>
-          <ellipse cx="78" cy="84" rx="7" ry="4" fill="#fca5a5" transform="rotate(-18 78 84)"/>
-          <ellipse cx="144" cy="86" rx="13" ry="9" fill="#ef4444" transform="rotate(14 144 86)"/>
-          <ellipse cx="144" cy="86" rx="7" ry="4" fill="#fca5a5" transform="rotate(14 144 86)"/>
-        </g>` : "";
-      const banana = has("banana") ? `
-        <g fill="#fef08a" stroke="#eab308" stroke-width="2">
-          <ellipse cx="105" cy="78" rx="12" ry="7" transform="rotate(-10 105 78)"/>
-          <ellipse cx="122" cy="95" rx="12" ry="7" transform="rotate(12 122 95)"/>
-          <ellipse cx="66" cy="98" rx="10" ry="6"/>
-        </g>` : "";
-      const granola = has("granola") ? `
-        <g fill="#b45309">
-          <rect x="88" y="88" width="9" height="5" rx="2" transform="rotate(20 88 88)"/>
-          <rect x="128" y="75" width="9" height="5" rx="2" transform="rotate(-15 128 75)"/>
-          <rect x="108" y="82" width="8" height="4" rx="2"/>
-          <rect x="150" y="96" width="8" height="4" rx="2" transform="rotate(30 150 96)"/>
-          <rect x="94" y="102" width="8" height="4" rx="2" transform="rotate(-25 94 102)"/>
-        </g>` : "";
-      const pacoca = has("paçoca") || has("pacoca") ? `
-        <g fill="#d6a56e">
-          <circle cx="82" cy="95" r="4"/><circle cx="96" cy="77" r="3.5"/>
-          <circle cx="136" cy="96" r="4"/><circle cx="115" cy="89" r="3"/>
-          <circle cx="156" cy="86" r="3.5"/><circle cx="128" cy="103" r="3.2"/>
-        </g>` : "";
-      const leiteCond = has("condensado") ? `
-        <path d="M58 92 C78 72, 92 108, 112 84 C130 66, 142 106, 162 88" fill="none" stroke="#fff9db" stroke-width="5" stroke-linecap="round"/>` : "";
-      const leitePo = has("em pó") || has("em po") || has("ninho") ? `
-        <g fill="#ffffff" opacity="0.95">
-          <circle cx="92" cy="84" r="3"/><circle cx="101" cy="92" r="2.5"/><circle cx="112" cy="74" r="3.2"/>
-          <circle cx="125" cy="86" r="2.8"/><circle cx="138" cy="80" r="3"/><circle cx="146" cy="95" r="2.5"/>
-          <circle cx="72" cy="88" r="2.5"/><circle cx="118" cy="98" r="2.6"/>
-        </g>` : "";
-
-      return `<svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustração de tigela de açaí">
-        <defs>
-          <linearGradient id="acaiG" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#7e22ce"/>
-            <stop offset="100%" stop-color="#3b0764"/>
-          </linearGradient>
-          <linearGradient id="bowlG" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#ec4899"/>
-            <stop offset="100%" stop-color="#4c1d95"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="110" cy="158" rx="68" ry="11" fill="rgba(76,29,149,0.16)"/>
-        <path d="M40 94 C40 50, 180 50, 180 94 Z" fill="url(#acaiG)"/>
-        <path d="M56 90 C68 62, 152 62, 164 90" fill="#6b21a8" opacity="0.65"/>
-        ${granola}${pacoca}${banana}${morango}${leiteCond}${leitePo}
-        <path d="M32 94 H188 C185 138, 156 156, 110 156 C64 156, 35 138, 32 94 Z" fill="url(#bowlG)"/>
-        <ellipse cx="110" cy="94" rx="78" ry="9" fill="#fdf2f8" opacity="0.45"/>
-        <path d="M58 118 Q110 132 162 118" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="5" stroke-linecap="round"/>
-      </svg>`;
-    }
-
-    function calculateTotals() {
-      const size = state.sizes.find((s) => s.id === state.builder.sizeId);
-      const selectedIngs = state.ingredients.filter((i) => state.builder.ingredientIds.includes(i.id));
-      let hasConsult = false;
-      let totalCents = 0;
-
-      if (!size || size.priceCents === null) hasConsult = true;
-      else totalCents += size.priceCents;
-
-      const freeLimit = Math.max(0, Number(size?.maxFreeToppings || 0));
-      let freeUsed = 0;
-      const pricedIngs = selectedIngs.map((ing) => {
-        if (ing.priceCents === null) { hasConsult = true; return { ...ing, chargedCents: null, isFree: false }; }
-        if (ing.priceCents === 0) return { ...ing, chargedCents: 0, isFree: true };
-        if (freeUsed < freeLimit) { freeUsed++; return { ...ing, chargedCents: 0, isFree: true }; }
-        totalCents += ing.priceCents;
-        return { ...ing, chargedCents: ing.priceCents, isFree: false };
-      });
-
-      let deliveryFeeCents = 0;
-      if (state.builder.fulfillment === "entrega") {
-        if (state.store.deliveryFeeCents === null) hasConsult = true;
-        else { deliveryFeeCents = state.store.deliveryFeeCents; totalCents += deliveryFeeCents; }
-      }
-
-      return { size, pricedIngs, freeLimit, deliveryFeeCents, totalCents, hasConsult };
-    }
-
-    const ROUTES = [
-      "home", "builder", "auth", "forgot-password", "reset-password",
-      "profile", "addresses", "my-orders", "settings", "admin-login", "admin"
-    ];
-
-    function navigate(route, opts = {}) {
-      if (!ROUTES.includes(route)) route = "home";
-      if (route === "admin" && !state.isAdmin) {
-        if (state.user && !state.user.isAnonymous) {
-          toast("Acesso restrito. Esta conta não tem permissão administrativa.");
-          route = "home";
-        } else {
-          route = "admin-login";
-        }
-      }
-      if (["profile", "addresses", "settings"].includes(route) && (!state.user || state.user.isAnonymous)) route = "auth";
-      if (route === "my-orders" && !state.user) route = "auth";
-      if (!opts.skipHash) location.hash = "#" + route;
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-      $("view-" + route)?.classList.add("active");
-      if (route === "auth" && opts.mode) switchAuthTab(opts.mode);
-      if (route === "forgot-password") prepareForgotView(opts.from);
-      if (route === "builder") renderBuilder();
-      if (route === "profile") renderProfile();
-      if (route === "addresses") renderAddresses();
-      if (route === "my-orders") renderMyOrders();
-      if (route === "admin") renderAdmin();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    window.addEventListener("hashchange", () => {
-      const r = (location.hash || "#home").slice(1).split("?")[0];
-      if (!ROUTES.includes(r)) return;
-      if (r === "admin" && !state.isAdmin) return navigate("admin");
-      if (["profile", "addresses", "settings"].includes(r) && (!state.user || state.user.isAnonymous)) return navigate("auth");
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-      $("view-" + r)?.classList.add("active");
-      if (r === "builder") renderBuilder();
-      if (r === "profile") renderProfile();
-      if (r === "addresses") renderAddresses();
-      if (r === "my-orders") renderMyOrders();
-      if (r === "admin") renderAdmin();
-    });
-
-    onSnapshot(doc(db, "config", "store"), (snap) => {
-      if (snap.exists()) state.store = { ...state.store, ...snap.data() };
-      renderStoreBranding();
-    }, () => {});
-
-    onSnapshot(collection(db, "sizes"), (snap) => {
-      state.sizes = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-      if ($("view-builder").classList.contains("active")) renderBuilder();
-      if ($("view-admin").classList.contains("active") && state.isAdmin) renderAdminSizes();
-    }, () => {});
-
-    onSnapshot(collection(db, "ingredients"), (snap) => {
-      state.ingredients = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-      if ($("view-builder").classList.contains("active")) renderBuilder();
-      if ($("view-admin").classList.contains("active") && state.isAdmin) renderAdminIngredients();
-    }, () => {});
-
-    function clearUnsubs(group) {
-      state.unsubs[group].forEach((u) => { try { u(); } catch (_) {} });
-      state.unsubs[group] = [];
-    }
-
-    function attachAdminOrdersListener() {
-      clearUnsubs("admin");
-      const admQ = query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(200));
-      state.unsubs.admin.push(onSnapshot(admQ, (snap) => {
-        state.adminOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        const newCount = state.adminOrders.filter((o) => o.status === "recebido").length;
-        $("admNewCount").textContent = newCount ? `(${newCount})` : "";
-        if ($("view-admin").classList.contains("active")) renderAdminOrders();
-      }, () => {}));
-    }
-
-    function renderStoreBranding() {
-      const s = state.store;
-      $("hdrStoreName").textContent = s.name || "Açaí da Daniela";
-      $("hdrStoreCity").textContent = s.city || "Itaqui, Paraná";
-      $("homeStoreName").textContent = s.name || "Açaí da Daniela";
-      $("ftrName").textContent = s.name || "Açaí da Daniela";
-      $("ftrCity").textContent = s.city || "Itaqui, Paraná";
-      $("homeStatusDot").className = s.acceptingOrders === false ? "dot-closed" : "dot-open";
-      $("homeStatusText").textContent = s.acceptingOrders === false ? "Pausado no momento" : "Aberto para pedidos";
-      const infoParts = [];
-      if (s.address) infoParts.push(`<strong>Retirada:</strong> ${esc(s.address)}`);
-      if (s.hours) infoParts.push(`<strong>Horário:</strong> ${esc(s.hours)}`);
-      if (infoParts.length) {
-        $("homeStoreInfo").classList.remove("hidden");
-        $("homeStoreInfo").innerHTML = infoParts.join(" &nbsp;•&nbsp; ");
-      } else {
-        $("homeStoreInfo").classList.add("hidden");
-      }
-      if ($("view-admin").classList.contains("active") && state.isAdmin) populateStoreForm();
-    }
-
-    function renderHeaderUser() {
-      const u = state.user;
-      const isReal = u && !u.isAnonymous;
-      $("guestBanner").classList.toggle("hidden", isReal || state.guestLocal);
-      $("profAdminTile").classList.toggle("hidden", !state.isAdmin);
-      $("ftrAdminBtn").textContent = state.isAdmin ? "Painel da Daniela" : "Área administrativa";
-
-      if (isReal) {
-        const name = state.profile?.name || u.displayName || "Cliente";
-        const first = name.split(" ")[0];
-        $("hdrUserLabel").textContent = first;
-        const photo = cleanImg(state.profile?.photoUrl || u.photoURL);
-        $("hdrAvatar").innerHTML = photo ? `<img src="${esc(photo)}" alt="Foto" />` : esc(first[0]?.toUpperCase() || "C");
-      } else if (u?.isAnonymous || state.guestLocal) {
-        $("hdrUserLabel").textContent = "Visitante";
-        $("hdrAvatar").textContent = "V";
-      } else {
-        $("hdrUserLabel").textContent = "Entrar";
-        $("hdrAvatar").textContent = "?";
-      }
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      const seq = ++state.authSeq;
-      clearUnsubs("user");
-      clearUnsubs("admin");
-      state.user = user;
-      state.profile = null;
-      state.isAdmin = false;
-      state.addresses = [];
-      state.myOrders = [];
-      state.adminOrders = [];
-
-      if (user) {
-        const isAdm = await verifyIsAdmin(user);
-        if (seq !== state.authSeq) return;
-        state.isAdmin = isAdm;
-
-        if (!user.isAnonymous) {
-          state.unsubs.user.push(onSnapshot(doc(db, "users", user.uid), (snap) => {
-            if (snap.exists()) state.profile = snap.data();
-            renderHeaderUser();
-            if ($("view-profile").classList.contains("active")) renderProfile();
-          }, () => {}));
-
-          state.unsubs.user.push(onSnapshot(collection(db, "users", user.uid, "addresses"), (snap) => {
-            state.addresses = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            if ($("view-addresses").classList.contains("active")) renderAddresses();
-            if ($("view-builder").classList.contains("active")) renderSavedAddrDropdown();
-          }, () => {}));
-        }
-
-        const myQ = query(collection(db, "orders"), where("userId", "==", user.uid), limit(100));
-        state.unsubs.user.push(onSnapshot(myQ, (snap) => {
-          state.myOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
-          if ($("view-my-orders").classList.contains("active")) renderMyOrders();
-        }, () => {}));
-
-        if (state.isAdmin) attachAdminOrdersListener();
-      }
-
-      renderHeaderUser();
-      const currentRoute = (location.hash || "#home").slice(1).split("?")[0];
-      if (currentRoute === "admin" && !state.isAdmin) navigate("admin-login");
-    });
-
-    // Recuperação e redefinição de senha (Firebase Authentication)
-    function prepareForgotView(from) {
-      if (from === "admin-login" || from === "auth") state.forgotFrom = from;
-      $("btnForgotBack").textContent = state.forgotFrom === "admin-login" ? "← Voltar ao login adm" : "← Voltar ao login";
-      const prefill = state.forgotFrom === "admin-login" ? $("admEmail").value.trim() : $("loginEmail").value.trim();
-      if (prefill && !$("forgotEmail").value.trim()) $("forgotEmail").value = prefill;
-      showAlert("forgotAlert", "");
-      $("forgotSentPanel").classList.add("hidden");
-    }
-
-    function startResendCooldown(seconds = 60) {
-      clearInterval(state.forgotCooldownTimer);
-      state.forgotCooldownSecs = seconds;
-      const btn = $("btnForgotResend");
-      btn.disabled = true;
-      btn.textContent = `Reenviar em ${state.forgotCooldownSecs}s`;
-      state.forgotCooldownTimer = setInterval(() => {
-        state.forgotCooldownSecs -= 1;
-        if (state.forgotCooldownSecs <= 0) {
-          clearInterval(state.forgotCooldownTimer);
-          btn.disabled = false;
-          btn.textContent = "Reenviar link";
-        } else {
-          btn.textContent = `Reenviar em ${state.forgotCooldownSecs}s`;
-        }
-      }, 1000);
-    }
-
-    async function sendResetEmailWithFallback(email) {
-      const canUseContinueUrl =
-        window.location.protocol === "https:" ||
-        window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1";
-
-      if (canUseContinueUrl) {
-        const actionCodeSettings = {
-          url: `${window.location.origin}${window.location.pathname}`,
-          handleCodeInApp: true
-        };
-        try {
-          await sendPasswordResetEmail(auth, email, actionCodeSettings);
-          return;
-        } catch (err) {
-          if (err?.code === "auth/unauthorized-continue-uri" || err?.code === "auth/invalid-continue-uri") {
-            await sendPasswordResetEmail(auth, email);
-            return;
-          }
-          throw err;
-        }
-      }
-      await sendPasswordResetEmail(auth, email);
-    }
-
-    async function handleForgotPasswordRequest(email) {
-      showAlert("forgotAlert", "");
-      if (!isValidEmail(email)) return showAlert("forgotAlert", "Digite um endereço de e-mail válido.");
-      const btn = $("btnForgotSubmit");
-      btn.disabled = true;
-      btn.textContent = "Enviando link...";
-      try {
-        await sendResetEmailWithFallback(email);
-        $("forgotSentEmail").textContent = email;
-        $("forgotSentPanel").classList.remove("hidden");
-        showAlert(
-          "forgotAlert",
-          "Se este e-mail estiver cadastrado, enviamos o link de recuperação para a sua caixa de entrada (verifique também Spam/Promoções).",
-          "ok"
-        );
-        startResendCooldown(60);
-        toast("Solicitação de recuperação enviada!");
-      } catch (err) {
-        showAlert("forgotAlert", friendlyAuthError(err));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Enviar link de recuperação";
-      }
-    }
-
-    $("forgotForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await handleForgotPasswordRequest($("forgotEmail").value.trim());
-    });
-
-    function showResetState(which) {
-      $("resetLoadingState").classList.toggle("hidden", which !== "loading");
-      $("resetInvalidState").classList.toggle("hidden", which !== "invalid");
-      $("resetFormState").classList.toggle("hidden", which !== "form");
-      $("resetSuccessState").classList.toggle("hidden", which !== "success");
-    }
-
-    function updateResetStrengthUI() {
-      const pw = $("rpNew").value;
-      const cf = $("rpConfirm").value;
-      const lenOk = pw.length >= 6;
-      const strongOk = pw.length >= 8 && (/\d/.test(pw) || /[^a-zA-Z0-9]/.test(pw));
-      const matchOk = pw.length > 0 && pw === cf;
-
-      let score = 0;
-      if (pw.length >= 6) score += 35;
-      if (pw.length >= 8) score += 25;
-      if (/\d/.test(pw)) score += 20;
-      if (/[^a-zA-Z0-9]/.test(pw) || (/[A-Z]/.test(pw) && /[a-z]/.test(pw))) score += 20;
-
-      const bar = $("rpStrengthBar");
-      bar.style.width = pw ? `${Math.min(100, score)}%` : "0%";
-      if (score < 50) {
-        bar.style.background = "#ef4444";
-        $("rpStrengthText").textContent = pw ? "Senha fraca — adicione mais caracteres e números." : "Use letras e números para deixar sua senha mais forte.";
-      } else if (score < 80) {
-        bar.style.background = "#f59e0b";
-        $("rpStrengthText").textContent = "Senha média — incluir símbolos ou mais caracteres ajuda.";
-      } else {
-        bar.style.background = "#16a34a";
-        $("rpStrengthText").textContent = "Senha forte!";
-      }
-
-      $("chkLen").className = lenOk ? "ok" : "";
-      $("chkLen").textContent = `${lenOk ? "✓" : "○"} Pelo menos 6 caracteres`;
-      $("chkStrong").className = strongOk ? "ok" : "";
-      $("chkStrong").textContent = `${strongOk ? "✓" : "○"} Recomendado: 8+ caracteres com número ou símbolo`;
-      $("chkMatch").className = matchOk ? "ok" : "";
-      $("chkMatch").textContent = `${matchOk ? "✓" : "○"} As duas senhas conferem`;
-    }
-
-    $("rpNew").addEventListener("input", updateResetStrengthUI);
-    $("rpConfirm").addEventListener("input", updateResetStrengthUI);
-
-    function extractActionParams() {
-      const searchParams = new URLSearchParams(window.location.search);
-      let mode = searchParams.get("mode");
-      let oobCode = searchParams.get("oobCode");
-
-      if ((!mode || !oobCode) && window.location.hash.includes("?")) {
-        const hashParams = new URLSearchParams(window.location.hash.split("?")[1]);
-        mode = mode || hashParams.get("mode");
-        oobCode = oobCode || hashParams.get("oobCode");
-      }
-      return { mode, oobCode };
-    }
-
-    function clearSensitiveUrlParams(targetHash = "#reset-password") {
-      try {
-        window.history.replaceState({}, document.title, `${window.location.pathname}${targetHash}`);
-      } catch (_) {}
-    }
-
-    async function handleIncomingResetAction(oobCode) {
-      state.resetAction = { oobCode: String(oobCode || "").trim(), email: "" };
-      navigate("reset-password", { skipHash: true });
-      clearSensitiveUrlParams("#reset-password");
-      showResetState("loading");
-      showAlert("resetAlert", "");
-
-      if (!state.resetAction.oobCode) {
-        $("resetInvalidMsg").textContent = "Link de recuperação incompleto. Solicite um novo link.";
-        showResetState("invalid");
-        return;
-      }
-
-      try {
-        const verifiedEmail = await verifyPasswordResetCode(auth, state.resetAction.oobCode);
-        state.resetAction.email = verifiedEmail;
-        $("resetVerifiedEmail").textContent = verifiedEmail;
-        $("resetPasswordForm").reset();
-        updateResetStrengthUI();
-        showResetState("form");
-      } catch (err) {
-        $("resetInvalidMsg").textContent = friendlyAuthError(err);
-        showResetState("invalid");
-      }
-    }
-
-    $("resetPasswordForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      showAlert("resetAlert", "");
-      const newPass = $("rpNew").value;
-      const confirmPass = $("rpConfirm").value;
-
-      if (newPass.length < 6) return showAlert("resetAlert", "A nova senha deve ter pelo menos 6 caracteres.");
-      if (newPass !== confirmPass) return showAlert("resetAlert", "As senhas digitadas não conferem.");
-      if (!state.resetAction.oobCode) return showResetState("invalid");
-
-      const btn = $("btnResetSubmit");
-      btn.disabled = true;
-      btn.textContent = "Salvando...";
-      try {
-        await confirmPasswordReset(auth, state.resetAction.oobCode, newPass);
-        state.resetAction.oobCode = "";
-        $("resetPasswordForm").reset();
-        showResetState("success");
-        toast("Senha redefinida com sucesso!");
-      } catch (err) {
-        if (err?.code === "auth/expired-action-code" || err?.code === "auth/invalid-action-code") {
-          $("resetInvalidMsg").textContent = friendlyAuthError(err);
-          showResetState("invalid");
-        } else {
-          showAlert("resetAlert", friendlyAuthError(err));
-        }
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Salvar nova senha";
-      }
-    });
-
-    // Builder
-    function renderBuilder() {
-      const availSizes = state.sizes.filter((s) => s.available !== false);
-      const availIngs = state.ingredients.filter((i) => i.available !== false);
-
-      [1, 2, 3].forEach((n) => {
-        $("stepDot" + n).className = "step-dot" + (state.builder.step === n ? " active" : state.builder.step > n ? " done" : "");
-        $("builderStep" + n).classList.toggle("hidden", state.builder.step !== n);
-      });
-      $("builderDone").classList.add("hidden");
-
-      if (state.store.acceptingOrders === false) {
-        showAlert("builderAlert", "A loja está com novos pedidos pausados no momento. Tente novamente em breve ou chame no WhatsApp.", "warn");
-      } else {
-        showAlert("builderAlert", "");
-      }
-
-      if (!availSizes.length) {
-        $("sizesList").innerHTML = `<div class="empty" style="grid-column:1/-1;">Tamanhos em atualização. Volte em instantes ou peça pelo WhatsApp.</div>`;
-      } else {
-        $("sizesList").innerHTML = availSizes.map((s) => {
-          const sel = state.builder.sizeId === s.id ? " selected" : "";
-          const img = cleanImg(s.imageUrl);
-          return `<button type="button" class="option-card${sel}" data-action="pick-size" data-id="${esc(s.id)}">
-            ${img ? `<img src="${esc(img)}" alt="${esc(s.name)}" />` : ""}
-            <span class="option-title">${esc(s.name)}</span>
-            ${s.volume ? `<span class="option-sub">${esc(s.volume)}</span>` : ""}
-            ${s.maxFreeToppings > 0 ? `<span class="option-sub">Inclui até ${s.maxFreeToppings} acomp.</span>` : ""}
-            <span class="option-price">${formatMoney(s.priceCents)}</span>
-          </button>`;
-        }).join("");
-      }
-
-      const size = availSizes.find((s) => s.id === state.builder.sizeId);
-      const freeLim = Number(size?.maxFreeToppings || 0);
-      $("freeToppingsInfo").textContent = freeLim > 0 ? `Até ${freeLim} grátis` : "Adicionais conforme item";
-
-      if (!availIngs.length) {
-        $("ingredientsList").innerHTML = `<div class="empty">Nenhum ingrediente disponível no momento.</div>`;
-      } else {
-        const groups = {};
-        availIngs.forEach((i) => {
-          const k = i.category || "outro";
-          (groups[k] = groups[k] || []).push(i);
-        });
-        $("ingredientsList").innerHTML = Object.keys(groups).map((cat) => `
-          <h3 style="margin:12px 0 8px;font-size:14px;color:var(--p-900);">${esc(CAT_LABELS[cat] || "Itens")}</h3>
-          <div class="option-grid">
-            ${groups[cat].map((i) => {
-              const sel = state.builder.ingredientIds.includes(i.id) ? " selected" : "";
-              const img = cleanImg(i.imageUrl);
-              const priceLbl = i.priceCents === 0 ? "Grátis" : formatMoney(i.priceCents);
-              return `<button type="button" class="option-card${sel}" data-action="toggle-ing" data-id="${esc(i.id)}">
-                ${img ? `<img src="${esc(img)}" alt="${esc(i.name)}" />` : ""}
-                <span class="option-title">${esc(i.name)}</span>
-                <span class="option-price">${priceLbl}</span>
-              </button>`;
-            }).join("")}
-          </div>
-        `).join("");
-      }
-
-      const selectedObjs = state.ingredients.filter((i) => state.builder.ingredientIds.includes(i.id));
-      $("builderBowlPreview").innerHTML = renderBowlSvg(selectedObjs.map((i) => i.name));
-      $("previewSizeName").textContent = size ? size.name : "Escolha um tamanho";
-      $("previewCount").textContent = `${selectedObjs.length} acompanhamento(s) selecionado(s)`;
-
-      const calc = calculateTotals();
-      const lines = [];
-      if (calc.size) lines.push(`<div class="summary-line"><span>${esc(calc.size.name)}</span><strong>${formatMoney(calc.size.priceCents)}</strong></div>`);
-      calc.pricedIngs.forEach((i) => {
-        lines.push(`<div class="summary-line"><span>+ ${esc(i.name)}</span><span>${i.isFree ? "Incluso" : formatMoney(i.chargedCents)}</span></div>`);
-      });
-      if (state.builder.fulfillment === "entrega") {
-        lines.push(`<div class="summary-line"><span>Entrega</span><span>${calc.deliveryFeeCents === 0 && state.store.deliveryFeeCents === 0 ? "Grátis" : formatMoney(state.store.deliveryFeeCents)}</span></div>`);
-      }
-      const totalLabel = calc.hasConsult ? (calc.totalCents > 0 ? `${formatMoney(calc.totalCents)} + itens a consultar` : "A consultar") : formatMoney(calc.totalCents);
-      const totalHtml = `${lines.join("")}<div class="summary-total"><span>Total</span><span>${totalLabel}</span></div>`;
-      $("previewSummary").innerHTML = totalHtml;
-      $("checkoutTotals").innerHTML = totalHtml;
-
-      const isDeliv = state.builder.fulfillment === "entrega";
-      $("btnFulfillEntrega").className = "btn " + (isDeliv ? "btn-primary" : "btn-outline");
-      $("btnFulfillRetirada").className = "btn " + (!isDeliv ? "btn-primary" : "btn-outline");
-      $("deliveryAddressBlock").classList.toggle("hidden", !isDeliv);
-      $("coStreet").required = isDeliv;
-      $("coNumber").required = isDeliv;
-      $("coNeighborhood").required = isDeliv;
-
-      if (state.user && !state.user.isAnonymous) {
-        if (!$("coName").value) $("coName").value = state.profile?.name || state.user.displayName || "";
-        if (!$("coPhone").value) $("coPhone").value = state.profile?.phone || "";
-        $("checkoutAuthPrompt").innerHTML = "";
-      } else {
-        $("checkoutAuthPrompt").innerHTML = `<div class="alert alert-info">Você está fazendo o pedido sem cadastro completo. Se preferir salvar seu endereço e histórico, <button type="button" data-nav="auth" data-auth-mode="register" style="background:none;border:none;color:var(--p-900);font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">crie sua conta</button>.</div>`;
-      }
-      renderSavedAddrDropdown();
-    }
-
-    function renderSavedAddrDropdown() {
-      const wrap = $("savedAddrSelectWrap");
-      const sel = $("coSavedAddr");
-      if (!state.addresses.length) { wrap.classList.add("hidden"); return; }
-      wrap.classList.remove("hidden");
-      sel.innerHTML = `<option value="">Selecionar endereço salvo...</option>` +
-        state.addresses.map((a) => `<option value="${esc(a.id)}">${esc(a.label)} — ${esc(a.street)}, ${esc(a.number)}</option>`).join("");
-    }
-
-    let pendingOrderKey = null;
-    function getOrderKey() {
-      if (!pendingOrderKey) {
-        const rand = (crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2, 10));
-        pendingOrderKey = rand.replace(/[^a-zA-Z0-9_-]/g, "");
-      }
-      return pendingOrderKey;
-    }
-
-    $("checkoutForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (state.isSubmitting) return;
-      if (state.store.acceptingOrders === false) return showAlert("builderAlert", "A loja pausou novos pedidos no momento.", "warn");
-      if (!state.builder.sizeId) return showAlert("builderAlert", "Escolha um tamanho de açaí primeiro.");
-
-      if (!state.user) {
-        try {
-          const res = await signInAnonymously(auth);
-          state.user = res.user;
-        } catch (_) {
-          showAlert("builderAlert", "Para enviar o pedido pelo site, entre na sua conta ou crie um cadastro rapidinho.", "warn");
-          navigate("auth", { mode: "register" });
-          return;
-        }
-      }
-
-      const customerName = $("coName").value.trim();
-      const customerPhone = $("coPhone").value.trim();
-      const paymentMethod = $("coPayment").value;
-      const changeFor = $("coChange").value.trim();
-      const notes = $("coNotes").value.trim();
-      const isDeliv = state.builder.fulfillment === "entrega";
-      const address = isDeliv ? {
-        street: $("coStreet").value.trim(),
-        number: $("coNumber").value.trim(),
-        neighborhood: $("coNeighborhood").value.trim(),
-        reference: $("coRef").value.trim(),
-        city: state.store.city || "Itaqui - PR"
-      } : null;
-
-      if (!customerName || !customerPhone || !paymentMethod) return showAlert("builderAlert", "Preencha nome, telefone e forma de pagamento.");
-      if (isDeliv && (!address.street || !address.number || !address.neighborhood)) return showAlert("builderAlert", "Preencha rua, número e bairro para entrega.");
-
-      state.isSubmitting = true;
-      const btn = $("btnSubmitOrder");
-      btn.disabled = true;
-      btn.textContent = "Enviando pedido...";
-
-      try {
-        const orderId = `${state.user.uid}_${getOrderKey()}`;
-        const orderRef = doc(db, "orders", orderId);
-        const rateRef = doc(db, "rateLimits", state.user.uid);
-        const sizeRef = doc(db, "sizes", state.builder.sizeId);
-        const storeRef = doc(db, "config", "store");
-        const ingRefs = state.builder.ingredientIds.map((id) => doc(db, "ingredients", id));
-
-        const finalOrder = await runTransaction(db, async (tx) => {
-          const existingSnap = await tx.get(orderRef);
-          if (existingSnap.exists()) return { id: orderId, ...existingSnap.data(), duplicate: true };
-
-          const rateSnap = await tx.get(rateRef);
-          if (rateSnap.exists()) {
-            const lastMs = rateSnap.data()?.lastOrderAt?.toMillis?.() ?? 0;
-            if (Date.now() - lastMs < 10000) throw new Error("COOLDOWN");
-          }
-
-          const storeSnap = await tx.get(storeRef);
-          const sizeSnap = await tx.get(sizeRef);
-          const ingSnaps = [];
-          for (const ir of ingRefs) ingSnaps.push(await tx.get(ir));
-
-          if (!sizeSnap.exists() || sizeSnap.data().available === false) throw new Error("SIZE_UNAVAIL");
-          const stData = storeSnap.exists() ? storeSnap.data() : {};
-          if (stData.acceptingOrders === false) throw new Error("CLOSED");
-
-          const sz = sizeSnap.data();
-          let hasConsult = false;
-          let totalCents = 0;
-          const sizePriceCents = typeof sz.priceCents === "number" ? sz.priceCents : null;
-          if (sizePriceCents === null) hasConsult = true; else totalCents += sizePriceCents;
-
-          const freeLimit = Math.max(0, Number(sz.maxFreeToppings || 0));
-          let freeUsed = 0;
-          const items = [];
-          for (const is of ingSnaps) {
-            if (!is.exists() || is.data().available === false) throw new Error("ING_UNAVAIL");
-            const d = is.data();
-            const rawPrice = typeof d.priceCents === "number" ? d.priceCents : null;
-            let chargedCents = 0;
-            if (rawPrice === null) { hasConsult = true; chargedCents = null; }
-            else if (rawPrice > 0) {
-              if (freeUsed < freeLimit) { freeUsed++; chargedCents = 0; }
-              else { chargedCents = rawPrice; totalCents += rawPrice; }
-            }
-            items.push({ id: is.id, name: String(d.name || ""), priceCents: chargedCents });
-          }
-
-          let deliveryFeeCents = 0;
-          if (isDeliv) {
-            if (typeof stData.deliveryFeeCents === "number") { deliveryFeeCents = stData.deliveryFeeCents; totalCents += deliveryFeeCents; }
-            else hasConsult = true;
-          }
-
-          const payload = {
-            userId: state.user.uid,
-            customerName,
-            customerPhone,
-            fulfillment: state.builder.fulfillment,
-            address,
-            paymentMethod,
-            changeFor: paymentMethod === "Dinheiro" ? changeFor : "",
-            notes,
-            sizeId: sizeSnap.id,
-            sizeName: String(sz.name || ""),
-            sizePriceCents,
-            items,
-            deliveryFeeCents: isDeliv ? (typeof stData.deliveryFeeCents === "number" ? stData.deliveryFeeCents : null) : 0,
-            totalCents,
-            hasPriceToConfirm: hasConsult,
-            status: "recebido",
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
-          };
-
-          tx.set(orderRef, payload);
-          tx.set(rateRef, { lastOrderAt: serverTimestamp() });
-          return { id: orderId, ...payload };
-        });
-
-        pendingOrderKey = null;
-        showOrderDone(finalOrder);
-        toast("Pedido enviado com sucesso!");
-      } catch (err) {
-        if (err.message === "COOLDOWN") showAlert("builderAlert", "Aguarde alguns segundos antes de enviar outro pedido.", "warn");
-        else if (err.message === "SIZE_UNAVAIL") showAlert("builderAlert", "O tamanho escolhido não está mais disponível. Selecione outro.");
-        else if (err.message === "ING_UNAVAIL") showAlert("builderAlert", "Um dos ingredientes escolhidos ficou indisponível. Revise sua montagem.");
-        else if (err.message === "CLOSED") showAlert("builderAlert", "A loja pausou novos pedidos neste momento.", "warn");
-        else showAlert("builderAlert", "Não foi possível enviar o pedido agora. Verifique sua conexão e tente novamente.");
-      } finally {
-        state.isSubmitting = false;
-        btn.disabled = false;
-        btn.textContent = "Confirmar pedido";
-      }
-    });
-
-    function showOrderDone(order) {
-      [1, 2, 3].forEach((n) => $("builderStep" + n).classList.add("hidden"));
-      $("builderDone").classList.remove("hidden");
-      const code = String(order.id).slice(-6).toUpperCase();
-      const ingNames = (order.items || []).map((i) => i.name).join(", ") || "Sem acompanhamentos";
-      const totalTxt = order.hasPriceToConfirm ? `${formatMoney(order.totalCents)} (+ itens a consultar)` : formatMoney(order.totalCents);
-      const addrTxt = order.fulfillment === "entrega" && order.address
-        ? `${esc(order.address.street)}, ${esc(order.address.number)} — ${esc(order.address.neighborhood)}`
-        : "Retirada na loja";
-
-      $("doneOrderDetails").innerHTML = `
-        <div><strong>Protocolo:</strong> #${esc(code)}</div>
-        <div><strong>Tamanho:</strong> ${esc(order.sizeName)}</div>
-        <div><strong>Ingredientes:</strong> ${esc(ingNames)}</div>
-        <div><strong>Recebimento:</strong> ${addrTxt}</div>
-        <div><strong>Pagamento:</strong> ${esc(order.paymentMethod)}${order.changeFor ? ` (troco para ${esc(order.changeFor)})` : ""}</div>
-        <div><strong>Total:</strong> ${totalTxt}</div>
-      `;
-
-      const wpDigits = digitsOnly(state.store.whatsapp);
-      if (wpDigits) {
-        const msg = `Olá! Acabei de fazer o pedido #${code} pelo site:\n• ${order.sizeName}\n• Ingredientes: ${ingNames}\n• ${order.fulfillment === "entrega" ? "Entrega: " + (order.address?.street + ", " + order.address?.number + " - " + order.address?.neighborhood) : "Retirada na loja"}\n• Pagamento: ${order.paymentMethod}\n• Total: ${totalTxt}`;
-        $("btnDoneWhats").classList.remove("hidden");
-        $("btnDoneWhats").onclick = () => window.open(`https://wa.me/${wpDigits}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-      } else {
-        $("btnDoneWhats").classList.add("hidden");
-      }
-    }
-
-    function switchAuthTab(mode) {
-      const isLogin = mode !== "register";
-      $("authTabLogin").classList.toggle("active", isLogin);
-      $("authTabRegister").classList.toggle("active", !isLogin);
-      $("loginForm").classList.toggle("hidden", !isLogin);
-      $("registerForm").classList.toggle("hidden", isLogin);
-      showAlert("authAlert", "");
-    }
-
-    $("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      showAlert("authAlert", "");
-      const btn = $("btnLoginSubmit");
-      btn.disabled = true;
-      try {
-        await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value);
-        state.guestLocal = false;
-        toast("Login realizado!");
-        navigate("home");
-      } catch (err) {
-        showAlert("authAlert", friendlyAuthError(err));
-      } finally { btn.disabled = false; }
-    });
-
-    $("registerForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      showAlert("authAlert", "");
-      const name = $("regName").value.trim();
-      const phone = $("regPhone").value.trim();
-      const email = $("regEmail").value.trim();
-      const pass = $("regPass").value;
-      if (!name) return showAlert("authAlert", "Informe seu nome.");
-
-      const btn = $("btnRegSubmit");
-      btn.disabled = true;
-      try {
-        let cred;
-        if (auth.currentUser && auth.currentUser.isAnonymous) {
-          cred = await linkWithCredential(auth.currentUser, EmailAuthProvider.credential(email, pass));
-        } else {
-          cred = await createUserWithEmailAndPassword(auth, email, pass);
-        }
-        await updateProfile(cred.user, { displayName: name });
-        await setDoc(doc(db, "users", cred.user.uid), {
-          name, email, phone, photoUrl: "",
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        state.guestLocal = false;
-        toast("Conta criada com sucesso!");
-        navigate("home");
-      } catch (err) {
-        showAlert("authAlert", friendlyAuthError(err));
-      } finally { btn.disabled = false; }
-    });
-
-    function renderProfile() {
-      const u = state.user;
-      if (!u || u.isAnonymous) return;
-      const name = state.profile?.name || u.displayName || "Cliente";
-      $("profNameTitle").textContent = name;
-      $("profEmailTitle").textContent = u.email || "";
-      $("profName").value = name;
-      $("profPhone").value = state.profile?.phone || "";
-      const photo = cleanImg(state.profile?.photoUrl || u.photoURL);
-      $("profAvatar").innerHTML = photo ? `<img src="${esc(photo)}" alt="Foto" />` : esc(name[0]?.toUpperCase() || "C");
-    }
-
-    $("profileForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!state.user || state.user.isAnonymous) return;
-      try {
-        const name = $("profName").value.trim();
-        const phone = $("profPhone").value.trim();
-        await updateProfile(state.user, { displayName: name });
-        await setDoc(doc(db, "users", state.user.uid), { name, phone, email: state.user.email, updatedAt: serverTimestamp() }, { merge: true });
-        showAlert("profileAlert", "Perfil atualizado!", "ok");
-      } catch (_) {
-        showAlert("profileAlert", "Não foi possível salvar seu perfil agora.");
-      }
-    });
-
-    $("profPhotoInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file || !state.user || state.user.isAnonymous) return;
-      if (!file.type.startsWith("image/")) return showAlert("profileAlert", "Escolha uma imagem válida.");
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = async () => {
-          const canvas = document.createElement("canvas");
-          const size = 180;
-          canvas.width = size; canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          const min = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, size, size);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-          try {
-            await setDoc(doc(db, "users", state.user.uid), { photoUrl: dataUrl, updatedAt: serverTimestamp() }, { merge: true });
-            showAlert("profileAlert", "Foto atualizada!", "ok");
-          } catch (_) {
-            showAlert("profileAlert", "Não foi possível enviar a foto agora.");
-          }
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function renderAddresses() {
-      if (!state.addresses.length) {
-        $("addressesList").innerHTML = `<div class="card empty">Você ainda não cadastrou nenhum endereço.</div>`;
-        return;
-      }
-      $("addressesList").innerHTML = state.addresses.map((a) => `
-        <div class="list-item">
-          <div class="list-row">
-            <div>
-              <strong>${esc(a.label)}</strong>
-              <div style="font-size:13px;color:var(--muted);margin-top:2px;">${esc(a.street)}, ${esc(a.number)} — ${esc(a.neighborhood)} • ${esc(a.city || "")}${a.reference ? ` (${esc(a.reference)})` : ""}</div>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-soft btn-sm" data-action="edit-addr" data-id="${esc(a.id)}">Editar</button>
-              <button class="btn btn-danger btn-sm" data-action="del-addr" data-id="${esc(a.id)}">Excluir</button>
-            </div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    $("addressForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!state.user || state.user.isAnonymous) return;
-      const editId = $("addrEditId").value;
-      const data = {
-        label: $("addrLabel").value.trim(),
-        street: $("addrStreet").value.trim(),
-        number: $("addrNumber").value.trim(),
-        neighborhood: $("addrNeighborhood").value.trim(),
-        city: $("addrCity").value.trim() || "Itaqui - PR",
-        reference: $("addrRef").value.trim(),
-        updatedAt: serverTimestamp()
-      };
-      try {
-        if (editId) await updateDoc(doc(db, "users", state.user.uid, "addresses", editId), data);
-        else await addDoc(collection(db, "users", state.user.uid, "addresses"), { ...data, createdAt: serverTimestamp() });
-        $("addressForm").reset();
-        $("addrEditId").value = "";
-        $("addrCity").value = "Itaqui - PR";
-        $("btnCancelAddrEdit").classList.add("hidden");
-        showAlert("addrAlert", "Endereço salvo!", "ok");
-      } catch (_) {
-        showAlert("addrAlert", "Não foi possível salvar o endereço.");
-      }
-    });
-
-    function renderMyOrders() {
-      if (!state.myOrders.length) {
-        $("myOrdersList").innerHTML = `<div class="card empty">Você ainda não realizou pedidos pelo site.</div>`;
-        return;
-      }
-      $("myOrdersList").innerHTML = state.myOrders.map((o) => {
-        const code = esc(String(o.id).slice(-6).toUpperCase());
-        const ing = (o.items || []).map((i) => esc(i.name)).join(", ") || "Sem acompanhamentos";
-        const tot = o.hasPriceToConfirm ? `${formatMoney(o.totalCents)} + a consultar` : formatMoney(o.totalCents);
-        return `<div class="list-item">
-          <div class="list-row">
-            <div>
-              <strong>Pedido #${code}</strong> • <span style="font-size:12px;color:var(--muted);">${esc(formatDate(o.createdAt))}</span>
-              <div style="font-size:14px;margin-top:4px;">${esc(o.sizeName)}</div>
-              <div style="font-size:13px;color:var(--muted);">${ing}</div>
-              <div style="font-size:13px;margin-top:4px;"><strong>${tot}</strong> • ${esc(o.paymentMethod)}</div>
-            </div>
-            <span class="badge b-${esc(o.status)}">${esc(STATUS_LABELS[o.status] || o.status)}</span>
-          </div>
-        </div>`;
-      }).join("");
-    }
-
-    async function handlePasswordUpdate(curId, newId, confirmId, alertId) {
-      showAlert(alertId, "");
-      const cur = $(curId).value;
-      const nw = $(newId).value;
-      if (nw.length < 6) return showAlert(alertId, "A nova senha precisa ter pelo menos 6 caracteres.");
-      if (confirmId && nw !== $(confirmId).value) return showAlert(alertId, "A confirmação de senha não confere.");
-      if (!state.user || state.user.isAnonymous) return;
-      try {
-        const cred = EmailAuthProvider.credential(state.user.email, cur);
-        await reauthenticateWithCredential(state.user, cred);
-        await updatePassword(state.user, nw);
-        $(curId).value = ""; $(newId).value = ""; if (confirmId) $(confirmId).value = "";
-        showAlert(alertId, "Senha alterada com sucesso!", "ok");
-      } catch (err) {
-        showAlert(alertId, friendlyAuthError(err));
-      }
-    }
-
-    $("changePassForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      handlePasswordUpdate("cpCurrent", "cpNew", "cpConfirm", "settingsAlert");
-    });
-    $("admPassForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      handlePasswordUpdate("admCpCurrent", "admCpNew", "admCpConfirm", "admPassAlert");
-    });
-
-    $("adminLoginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      showAlert("adminLoginAlert", "");
-      const btn = $("btnAdmLogin");
-      btn.disabled = true;
-      btn.textContent = "Verificando...";
-      try {
-        const cred = await signInWithEmailAndPassword(auth, $("admEmail").value.trim(), $("admPass").value);
-        const isAdm = await verifyIsAdmin(cred.user);
-        if (!isAdm) {
-          await signOut(auth);
-          state.isAdmin = false;
-          showAlert("adminLoginAlert", "Acesso negado. Esta conta é de cliente comum e não possui permissão administrativa.");
-          return;
-        }
-        state.isAdmin = true;
-        attachAdminOrdersListener();
-        $("admPass").value = "";
-        toast("Bem-vinda ao painel!");
-        navigate("admin");
-      } catch (err) {
-        showAlert("adminLoginAlert", friendlyAuthError(err));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Entrar no painel";
-      }
-    });
-
-    function renderAdmin() {
-      renderAdminOrders();
-      renderAdminIngredients();
-      renderAdminSizes();
-      populateStoreForm();
-    }
-
-    function renderAdminOrders() {
-      const f = state.adminOrderFilter;
-      const list = f === "todos" ? state.adminOrders : state.adminOrders.filter((o) => o.status === f);
-      if (!list.length) {
-        $("adminOrdersList").innerHTML = `<div class="card empty">Nenhum pedido nesta categoria ainda.</div>`;
-        return;
-      }
-      $("adminOrdersList").innerHTML = list.map((o) => {
-        const code = esc(String(o.id).slice(-6).toUpperCase());
-        const ing = (o.items || []).map((i) => esc(i.name)).join(", ") || "Sem acompanhamentos";
-        const addr = o.fulfillment === "entrega" && o.address
-          ? `${esc(o.address.street)}, ${esc(o.address.number)} — ${esc(o.address.neighborhood)}${o.address.reference ? ` (${esc(o.address.reference)})` : ""}`
-          : "Retirada na loja";
-        const tot = o.hasPriceToConfirm ? `${formatMoney(o.totalCents)} + a consultar` : formatMoney(o.totalCents);
-        return `<div class="list-item">
-          <div class="list-row">
-            <div>
-              <strong>#${code} • ${esc(o.customerName)}</strong> <span style="font-size:12px;color:var(--muted);">${esc(o.customerPhone)}</span>
-              <div style="font-size:12px;color:var(--muted);">${esc(formatDate(o.createdAt))}</div>
-            </div>
-            <span class="badge b-${esc(o.status)}">${esc(STATUS_LABELS[o.status] || o.status)}</span>
-          </div>
-          <div style="font-size:13px;margin-top:8px;line-height:1.45;">
-            <div><strong>Item:</strong> ${esc(o.sizeName)} (${ing})</div>
-            <div><strong>Entrega:</strong> ${addr}</div>
-            <div><strong>Pagamento:</strong> ${esc(o.paymentMethod)}${o.changeFor ? ` (troco p/ ${esc(o.changeFor)})` : ""} • <strong>Total: ${tot}</strong></div>
-            ${o.notes ? `<div><strong>Obs.:</strong> ${esc(o.notes)}</div>` : ""}
-          </div>
-          <div class="actions-row">
-            <button class="btn btn-soft btn-sm" data-action="ord-status" data-id="${esc(o.id)}" data-st="recebido">Recebido</button>
-            <button class="btn btn-soft btn-sm" data-action="ord-status" data-id="${esc(o.id)}" data-st="preparando">Preparando</button>
-            <button class="btn btn-soft btn-sm" data-action="ord-status" data-id="${esc(o.id)}" data-st="saiu_entrega">Saiu p/ entrega</button>
-            <button class="btn btn-primary btn-sm" data-action="ord-status" data-id="${esc(o.id)}" data-st="concluido">Concluído</button>
-            <button class="btn btn-danger btn-sm" data-action="ord-status" data-id="${esc(o.id)}" data-st="cancelado">Cancelar</button>
-          </div>
-        </div>`;
-      }).join("");
-    }
-
-    function renderAdminIngredients() {
-      if (!state.ingredients.length) {
-        $("adminIngList").innerHTML = `<div class="card empty">Nenhum ingrediente cadastrado.</div>`;
-        return;
-      }
-      $("adminIngList").innerHTML = state.ingredients.map((i) => {
-        const img = cleanImg(i.imageUrl);
-        return `<div class="list-item"><div class="list-row">
-          <div style="display:flex;gap:10px;align-items:center;">
-            ${img ? `<img class="item-thumb" src="${esc(img)}" alt="" />` : ""}
-            <div>
-              <strong>${esc(i.name)}</strong> ${i.available === false ? `<span class="badge b-off">Oculto</span>` : `<span class="badge b-concluido">Visível</span>`}
-              <div style="font-size:12px;color:var(--muted);">${esc(CAT_LABELS[i.category] || "Outro")} • ${i.priceCents === 0 ? "Grátis" : formatMoney(i.priceCents)}</div>
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-soft btn-sm" data-action="edit-ing" data-id="${esc(i.id)}">Editar</button>
-            <button class="btn btn-outline btn-sm" data-action="toggle-ing-avail" data-id="${esc(i.id)}">${i.available === false ? "Ativar" : "Ocultar"}</button>
-            <button class="btn btn-danger btn-sm" data-action="del-ing" data-id="${esc(i.id)}">Excluir</button>
-          </div>
-        </div></div>`;
-      }).join("");
-    }
-
-    $("ingForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!state.isAdmin) return;
-      const priceCents = parseMoneyToCents($("ingPrice").value);
-      if (priceCents === undefined) return toast("Valor de preço inválido.");
-      const data = {
-        name: $("ingName").value.trim(),
-        category: $("ingCat").value,
-        priceCents,
-        imageUrl: cleanImg($("ingImg").value),
-        order: Number($("ingOrder").value || 0),
-        available: $("ingAvail").checked,
-        updatedAt: serverTimestamp()
-      };
-      const id = $("ingId").value;
-      try {
-        if (id) await updateDoc(doc(db, "ingredients", id), data);
-        else await addDoc(collection(db, "ingredients"), { ...data, createdAt: serverTimestamp() });
-        $("ingForm").reset(); $("ingId").value = ""; $("ingAvail").checked = true;
-        $("ingFormTitle").textContent = "Cadastrar ingrediente";
-        $("btnCancelIng").classList.add("hidden");
-        toast("Ingrediente salvo!");
-      } catch (_) { toast("Erro ao salvar ingrediente."); }
-    });
-
-    function renderAdminSizes() {
-      if (!state.sizes.length) {
-        $("adminSizeList").innerHTML = `<div class="card empty">Nenhum tamanho cadastrado.</div>`;
-        return;
-      }
-      $("adminSizeList").innerHTML = state.sizes.map((s) => {
-        const img = cleanImg(s.imageUrl);
-        return `<div class="list-item"><div class="list-row">
-          <div style="display:flex;gap:10px;align-items:center;">
-            ${img ? `<img class="item-thumb" src="${esc(img)}" alt="" />` : ""}
-            <div>
-              <strong>${esc(s.name)}</strong> ${s.available === false ? `<span class="badge b-off">Oculto</span>` : `<span class="badge b-concluido">Visível</span>`}
-              <div style="font-size:12px;color:var(--muted);">${formatMoney(s.priceCents)} • ${s.maxFreeToppings || 0} acomp. grátis</div>
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-soft btn-sm" data-action="edit-size" data-id="${esc(s.id)}">Editar</button>
-            <button class="btn btn-outline btn-sm" data-action="toggle-size-avail" data-id="${esc(s.id)}">${s.available === false ? "Ativar" : "Ocultar"}</button>
-            <button class="btn btn-danger btn-sm" data-action="del-size" data-id="${esc(s.id)}">Excluir</button>
-          </div>
-        </div></div>`;
-      }).join("");
-    }
-
-    $("sizeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!state.isAdmin) return;
-      const priceCents = parseMoneyToCents($("sizePrice").value);
-      if (priceCents === undefined) return toast("Valor de preço inválido.");
-      const data = {
-        name: $("sizeName").value.trim(),
-        volume: $("sizeVol").value.trim(),
-        priceCents,
-        maxFreeToppings: Math.max(0, Number($("sizeFree").value || 0)),
-        imageUrl: cleanImg($("sizeImg").value),
-        order: Number($("sizeOrder").value || 0),
-        available: $("sizeAvail").checked,
-        updatedAt: serverTimestamp()
-      };
-      const id = $("sizeId").value;
-      try {
-        if (id) await updateDoc(doc(db, "sizes", id), data);
-        else await addDoc(collection(db, "sizes"), { ...data, createdAt: serverTimestamp() });
-        $("sizeForm").reset(); $("sizeId").value = ""; $("sizeAvail").checked = true;
-        $("sizeFormTitle").textContent = "Cadastrar tamanho";
-        $("btnCancelSize").classList.add("hidden");
-        toast("Tamanho salvo!");
-      } catch (_) { toast("Erro ao salvar tamanho."); }
-    });
-
-    function populateStoreForm() {
-      const s = state.store;
-      $("stName").value = s.name || "";
-      $("stCity").value = s.city || "";
-      $("stWhatsapp").value = s.whatsapp || "";
-      $("stFee").value = typeof s.deliveryFeeCents === "number" ? (s.deliveryFeeCents / 100).toFixed(2).replace(".", ",") : "";
-      $("stAddress").value = s.address || "";
-      $("stHours").value = s.hours || "";
-      $("stAccepting").checked = s.acceptingOrders !== false;
-    }
-
-    $("storeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!state.isAdmin) return;
-      const deliveryFeeCents = parseMoneyToCents($("stFee").value);
-      if (deliveryFeeCents === undefined) return showAlert("storeAlert", "Taxa de entrega inválida.");
-      try {
-        await setDoc(doc(db, "config", "store"), {
-          name: $("stName").value.trim() || "Açaí da Daniela",
-          city: $("stCity").value.trim() || "Itaqui, Paraná",
-          whatsapp: digitsOnly($("stWhatsapp").value),
-          deliveryFeeCents,
-          address: $("stAddress").value.trim(),
-          hours: $("stHours").value.trim(),
-          acceptingOrders: $("stAccepting").checked,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        showAlert("storeAlert", "Dados da loja atualizados!", "ok");
-      } catch (_) { showAlert("storeAlert", "Erro ao salvar dados da loja."); }
-    });
-
-    $("coPayment").addEventListener("change", () => {
-      $("changeWrap").classList.toggle("hidden", $("coPayment").value !== "Dinheiro");
-    });
-
-    $("coSavedAddr").addEventListener("change", () => {
-      const a = state.addresses.find((x) => x.id === $("coSavedAddr").value);
-      if (!a) return;
-      $("coStreet").value = a.street || "";
-      $("coNumber").value = a.number || "";
-      $("coNeighborhood").value = a.neighborhood || "";
-      $("coRef").value = a.reference || "";
-    });
-
-    document.addEventListener("click", async (e) => {
-      const navBtn = e.target.closest("[data-nav]");
-      if (navBtn) {
-        e.preventDefault();
-        navigate(navBtn.dataset.nav, { mode: navBtn.dataset.authMode });
-        return;
-      }
-
-      const btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      const act = btn.dataset.action;
-
-      if (act === "toggle-pw") {
-        const input = $(btn.dataset.target);
-        if (!input) return;
-        const show = input.type === "password";
-        input.type = show ? "text" : "password";
-        btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
-      }
-      else if (act === "open-forgot") navigate("forgot-password", { from: btn.dataset.from || "auth" });
-      else if (act === "forgot-back") navigate(state.forgotFrom === "admin-login" ? "admin-login" : "auth", { mode: "login" });
-      else if (act === "forgot-resend") {
-        if (state.forgotCooldownSecs > 0) return;
-        await handleForgotPasswordRequest($("forgotEmail").value.trim());
-      }
-      else if (act === "after-reset-login") {
-        const dest = btn.dataset.dest === "admin-login" ? "admin-login" : "auth";
-        if (state.resetAction.email) {
-          if (dest === "admin-login") $("admEmail").value = state.resetAction.email;
-          else $("loginEmail").value = state.resetAction.email;
-        }
-        navigate(dest, { mode: "login" });
-      }
-      else if (act === "header-account") {
-        if (state.user && !state.user.isAnonymous) navigate("profile");
-        else navigate("auth", { mode: "login" });
-      }
-      else if (act === "guest-continue") {
-        state.guestLocal = true;
-        try { if (!state.user) await signInAnonymously(auth); } catch (_) {}
-        renderHeaderUser();
-        toast("Você está navegando como visitante.");
-      }
-      else if (act === "open-whatsapp") {
-        const wp = digitsOnly(state.store.whatsapp);
-        if (!wp) return toast("O WhatsApp da loja ainda não foi configurado.");
-        window.open(`https://wa.me/${wp}?text=${encodeURIComponent("Olá! Gostaria de fazer um pedido no " + (state.store.name || "Açaí da Daniela") + ".")}`, "_blank", "noopener");
-      }
-      else if (act === "auth-tab") switchAuthTab(btn.dataset.mode);
-      else if (act === "logout") {
-        await signOut(auth);
-        state.guestLocal = false;
-        toast("Você saiu da conta.");
-        navigate("home");
-      }
-      else if (act === "pick-size") {
-        state.builder.sizeId = btn.dataset.id;
-        renderBuilder();
-      }
-      else if (act === "toggle-ing") {
-        const id = btn.dataset.id;
-        const idx = state.builder.ingredientIds.indexOf(id);
-        if (idx >= 0) state.builder.ingredientIds.splice(idx, 1);
-        else state.builder.ingredientIds.push(id);
-        renderBuilder();
-      }
-      else if (act === "builder-step") {
-        const st = Number(btn.dataset.step);
-        if (st >= 2 && !state.builder.sizeId) return showAlert("builderAlert", "Escolha um tamanho de açaí primeiro.");
-        state.builder.step = st;
-        renderBuilder();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      else if (act === "set-fulfillment") {
-        state.builder.fulfillment = btn.dataset.val;
-        renderBuilder();
-      }
-      else if (act === "reset-builder") {
-        state.builder = { step: 1, sizeId: null, ingredientIds: [], fulfillment: "entrega" };
-        $("checkoutForm").reset();
-        pendingOrderKey = null;
-        renderBuilder();
-      }
-      else if (act === "edit-addr") {
-        const a = state.addresses.find((x) => x.id === btn.dataset.id);
-        if (!a) return;
-        $("addrEditId").value = a.id;
-        $("addrLabel").value = a.label || "";
-        $("addrStreet").value = a.street || "";
-        $("addrNumber").value = a.number || "";
-        $("addrNeighborhood").value = a.neighborhood || "";
-        $("addrCity").value = a.city || "Itaqui - PR";
-        $("addrRef").value = a.reference || "";
-        $("btnCancelAddrEdit").classList.remove("hidden");
-      }
-      else if (act === "cancel-addr") {
-        $("addressForm").reset(); $("addrEditId").value = ""; $("addrCity").value = "Itaqui - PR";
-        $("btnCancelAddrEdit").classList.add("hidden");
-      }
-      else if (act === "del-addr") {
-        if (!confirm("Remover este endereço?")) return;
-        await deleteDoc(doc(db, "users", state.user.uid, "addresses", btn.dataset.id));
-      }
-      else if (act === "adm-tab") {
-        const t = btn.dataset.tab;
-        btn.parentElement.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
-        btn.classList.add("active");
-        $("admTabOrders").classList.toggle("hidden", t !== "orders");
-        $("admTabIngredients").classList.toggle("hidden", t !== "ingredients");
-        $("admTabSizes").classList.toggle("hidden", t !== "sizes");
-        $("admTabStore").classList.toggle("hidden", t !== "store");
-      }
-      else if (act === "ord-filter") {
-        state.adminOrderFilter = btn.dataset.filter;
-        btn.parentElement.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
-        btn.classList.add("active");
-        renderAdminOrders();
-      }
-      else if (act === "ord-status" && state.isAdmin) {
-        await updateDoc(doc(db, "orders", btn.dataset.id), { status: btn.dataset.st, updatedAt: serverTimestamp() });
-        toast("Status atualizado!");
-      }
-      else if (act === "edit-ing") {
-        const i = state.ingredients.find((x) => x.id === btn.dataset.id);
-        if (!i) return;
-        $("ingId").value = i.id; $("ingName").value = i.name || ""; $("ingCat").value = i.category || "outro";
-        $("ingPrice").value = typeof i.priceCents === "number" ? (i.priceCents / 100).toFixed(2).replace(".", ",") : "";
-        $("ingImg").value = i.imageUrl || ""; $("ingOrder").value = i.order ?? 0; $("ingAvail").checked = i.available !== false;
-        $("ingFormTitle").textContent = "Editar ingrediente";
-        $("btnCancelIng").classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      else if (act === "cancel-ing") {
-        $("ingForm").reset(); $("ingId").value = ""; $("ingAvail").checked = true;
-        $("ingFormTitle").textContent = "Cadastrar ingrediente"; $("btnCancelIng").classList.add("hidden");
-      }
-      else if (act === "toggle-ing-avail" && state.isAdmin) {
-        const i = state.ingredients.find((x) => x.id === btn.dataset.id);
-        if (i) await updateDoc(doc(db, "ingredients", i.id), { available: i.available === false, updatedAt: serverTimestamp() });
-      }
-      else if (act === "del-ing" && state.isAdmin) {
-        if (!confirm("Excluir este ingrediente?")) return;
-        await deleteDoc(doc(db, "ingredients", btn.dataset.id));
-      }
-      else if (act === "edit-size") {
-        const s = state.sizes.find((x) => x.id === btn.dataset.id);
-        if (!s) return;
-        $("sizeId").value = s.id; $("sizeName").value = s.name || ""; $("sizeVol").value = s.volume || "";
-        $("sizePrice").value = typeof s.priceCents === "number" ? (s.priceCents / 100).toFixed(2).replace(".", ",") : "";
-        $("sizeFree").value = s.maxFreeToppings ?? 0; $("sizeImg").value = s.imageUrl || ""; $("sizeOrder").value = s.order ?? 0;
-        $("sizeAvail").checked = s.available !== false;
-        $("sizeFormTitle").textContent = "Editar tamanho";
-        $("btnCancelSize").classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      else if (act === "cancel-size") {
-        $("sizeForm").reset(); $("sizeId").value = ""; $("sizeAvail").checked = true;
-        $("sizeFormTitle").textContent = "Cadastrar tamanho"; $("btnCancelSize").classList.add("hidden");
-      }
-      else if (act === "toggle-size-avail" && state.isAdmin) {
-        const s = state.sizes.find((x) => x.id === btn.dataset.id);
-        if (s) await updateDoc(doc(db, "sizes", s.id), { available: s.available === false, updatedAt: serverTimestamp() });
-      }
-      else if (act === "del-size" && state.isAdmin) {
-        if (!confirm("Excluir este tamanho?")) return;
-        await deleteDoc(doc(db, "sizes", btn.dataset.id));
-      }
-      else if (act === "seed-defaults" && state.isAdmin) {
-        if (!confirm("Adicionar tamanhos e ingredientes base com preço 'A consultar' para você editar depois?")) return;
-        const baseSizes = [
-          { name: "Copo 300 ml", volume: "300 ml", priceCents: null, maxFreeToppings: 0, available: true, order: 1 },
-          { name: "Copo 500 ml", volume: "500 ml", priceCents: null, maxFreeToppings: 0, available: true, order: 2 },
-          { name: "Copo 700 ml", volume: "700 ml", priceCents: null, maxFreeToppings: 0, available: true, order: 3 }
-        ];
-        const baseIngs = [
-          { name: "Leite condensado", category: "creme", priceCents: null, available: true, order: 1 },
-          { name: "Leite em pó", category: "creme", priceCents: null, available: true, order: 2 },
-          { name: "Granola", category: "crocante", priceCents: null, available: true, order: 3 },
-          { name: "Paçoca", category: "crocante", priceCents: null, available: true, order: 4 },
-          { name: "Morango", category: "fruta", priceCents: null, available: true, order: 5 },
-          { name: "Banana", category: "fruta", priceCents: null, available: true, order: 6 }
-        ];
-        for (const s of baseSizes) await addDoc(collection(db, "sizes"), { ...s, createdAt: serverTimestamp() });
-        for (const i of baseIngs) await addDoc(collection(db, "ingredients"), { ...i, createdAt: serverTimestamp() });
-        toast("Modelos carregados! Defina os preços quando quiser.");
-      }
-    });
-
-    initPasswordToggles();
-    $("homeBowlArt").innerHTML = renderBowlSvg(["morango", "banana", "granola", "leite condensado", "leite em pó"]);
-
-    const { mode: actionMode, oobCode: actionOobCode } = extractActionParams();
-    if (actionMode === "resetPassword" && actionOobCode) {
-      handleIncomingResetAction(actionOobCode);
-    } else if (actionMode === "resetPassword") {
-      navigate("reset-password", { skipHash: true });
-      $("resetInvalidMsg").textContent = "Link de recuperação incompleto. Solicite um novo link.";
-      showResetState("invalid");
-    } else {
-      if (location.hash === "#admin" || location.hash === "#admin-login" || location.hash === "#reset-password") {
-        location.hash = "#home";
-      }
-      navigate("home");
-    }
-  </script>
+  <nav class="mobile-tabbar" aria-label="Navegação no celular">
+    <a href="#inicio" class="tab-item" data-nav="inicio"><svg class="ico" aria-hidden="true"><use href="#ic-home"/></svg><span>Início</span></a>
+    <a href="#montar" class="tab-item" data-nav="montar"><svg class="ico" aria-hidden="true"><use href="#ic-bowl"/></svg><span>Montar</span></a>
+    <a href="#pedidos" class="tab-item" data-nav="pedidos"><svg class="ico" aria-hidden="true"><use href="#ic-orders"/></svg><span>Pedidos</span></a>
+    <a href="#perfil" class="tab-item" data-nav="perfil"><svg class="ico" aria-hidden="true"><use href="#ic-profile"/></svg><span>Perfil</span></a>
+  </nav>
+
+  <div id="confirmModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 id="confirmTitle">Confirmar</h3>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="confirmOkBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resetModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="modal-card form-stack">
+      <div class="section-head">
+        <h3 id="resetTitle">Recuperar senha</h3>
+        <button type="button" class="icon-btn" id="resetCloseBtn" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#ic-close"/></svg></button>
+      </div>
+      <p>Informe seu e-mail cadastrado (Gmail ou outro) para receber o link de redefinição.</p>
+      <form id="resetForm" class="form-stack" novalidate>
+        <label class="field"><span>E-mail</span><input type="email" id="resetEmail" autocomplete="email" required /></label>
+        <div id="resetFeedback" class="notice" hidden></div>
+        <button type="submit" class="btn btn-primary btn-block" id="resetSubmitBtn">Enviar link</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="appToast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
